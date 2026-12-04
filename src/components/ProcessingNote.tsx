@@ -1,0 +1,14 @@
+// Zeigt, wo der Chat verarbeitet wird (DECISIONS.md 042). Liest LLM_PROVIDER zur Laufzeit,
+// nicht beim Build: Das Docker-Image wird ohne .env gebaut.
+import { connection } from "next/server";
+import { getProviderName } from "@/lib/llm/http";
+
+const NOTES = {
+  ollama: "Der Chat-Assistent läuft lokal auf dem Server der Praxis. Ihre Eingaben verlassen ihn nicht.",
+  mistral: "Der Chat-Assistent nutzt Mistral AI (Rechenzentren in der EU). Ihre Eingaben werden dorthin übertragen.",
+} as const;
+
+export async function ProcessingNote() {
+  await connection();
+  return <p className="mt-2 text-xs text-slate-500">{NOTES[getProviderName()]}</p>;
+}

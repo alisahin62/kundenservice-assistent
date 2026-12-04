@@ -1,0 +1,207 @@
+{
+  "variant": "structured-output+status",
+  "model": "ollama/qwen2.5:7b",
+  "results": [
+    {
+      "id": "a01",
+      "actual": {
+        "name": "Erika Muster",
+        "kontakt": "040 123456",
+        "versicherung": "gesetzlich",
+        "wunschzeitraum": "nächste Woche vormittags"
+      },
+      "ms": 2755,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "versicherung",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [
+        "patientenstatus",
+        "grund"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a02",
+      "actual": {
+        "name": "Max Meier",
+        "kontakt": "0170 555123",
+        "grund": "Sonstiges"
+      },
+      "ms": 3057,
+      "korrekt": [
+        "name",
+        "kontakt"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [
+        "grund"
+      ],
+      "uebernommen": []
+    },
+    {
+      "id": "a03",
+      "actual": {
+        "name": "Max Meier",
+        "kontakt": "0170 555123",
+        "versicherung": "privat",
+        "grund": "Rezept",
+        "wunschzeitraum": "Montag nachmittag"
+      },
+      "ms": 3100,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [
+        "patientenstatus"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a04",
+      "actual": {
+        "grund": "Sonstiges"
+      },
+      "ms": 2779,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [
+        "grund"
+      ],
+      "uebernommen": []
+    },
+    {
+      "id": "a05",
+      "actual": {
+        "grund": "Akut"
+      },
+      "ms": 2243,
+      "korrekt": [
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a06",
+      "actual": {
+        "name": "Jonas Becker",
+        "kontakt": "jonas.becker@example.org",
+        "patientenstatus": "bestehend",
+        "versicherung": "gesetzlich",
+        "grund": "Impfung"
+      },
+      "ms": 3458,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a07",
+      "actual": {
+        "name": "Lena Schulz",
+        "kontakt": "040 987654",
+        "versicherung": "privat",
+        "wunschzeitraum": "Donnerstag nachmittags"
+      },
+      "ms": 2567,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "versicherung",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [
+        "patientenstatus",
+        "grund"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a08",
+      "actual": {
+        "name": "Erika Muster",
+        "kontakt": "040 123456",
+        "patientenstatus": "neu",
+        "versicherung": "gesetzlich",
+        "grund": "Impfung",
+        "wunschzeitraum": "Freitagvormittag"
+      },
+      "ms": 3497,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a09",
+      "actual": {
+        "name": "Hans Weber",
+        "kontakt": "h.weber@example.org",
+        "patientenstatus": "bestehend",
+        "versicherung": "gesetzlich",
+        "grund": "Rezept"
+      },
+      "ms": 2996,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a10",
+      "actual": {
+        "grund": "Rezept",
+        "wunschzeitraum": "Dezember"
+      },
+      "ms": 2732,
+      "korrekt": [
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    }
+  ]
+}

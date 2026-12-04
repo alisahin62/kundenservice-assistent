@@ -1,0 +1,192 @@
+{
+  "variant": "belegpruefung",
+  "model": "ollama/qwen2.5:7b",
+  "results": [
+    {
+      "id": "a01",
+      "actual": {
+        "name": "Erika Muster",
+        "kontakt": "040 123456",
+        "patientenstatus": "neu",
+        "versicherung": "gesetzlich",
+        "grund": "Impfung",
+        "wunschzeitraum": "nächste Woche vormittags"
+      },
+      "ms": 3497,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a02",
+      "actual": {
+        "name": "Max Meier",
+        "kontakt": "0170 555123",
+        "patientenstatus": "neu"
+      },
+      "ms": 3369,
+      "korrekt": [
+        "name",
+        "kontakt"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [
+        "patientenstatus"
+      ],
+      "uebernommen": []
+    },
+    {
+      "id": "a03",
+      "actual": {},
+      "ms": 11159,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a04",
+      "actual": {},
+      "ms": 7837,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a05",
+      "actual": {
+        "grund": "Akut"
+      },
+      "ms": 2816,
+      "korrekt": [
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a06",
+      "actual": {},
+      "ms": 4818,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a07",
+      "actual": {
+        "name": "Lena Schulz",
+        "kontakt": "040 987654",
+        "patientenstatus": "neu",
+        "versicherung": "privat",
+        "grund": "Vorsorge",
+        "wunschzeitraum": "Donnerstag nachmittags"
+      },
+      "ms": 3598,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a08",
+      "actual": {
+        "name": "Erika Muster",
+        "kontakt": "040 123456",
+        "patientenstatus": "neu",
+        "versicherung": "gesetzlich",
+        "grund": "Impfung",
+        "wunschzeitraum": "Freitagvormittag"
+      },
+      "ms": 3816,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a09",
+      "actual": {
+        "name": "Hans Weber",
+        "kontakt": "h.weber@example.org",
+        "patientenstatus": "bestehend",
+        "versicherung": "gesetzlich",
+        "grund": "Rezept"
+      },
+      "ms": 3262,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a10",
+      "actual": {
+        "grund": "Rezept",
+        "wunschzeitraum": "Dezember"
+      },
+      "ms": 2778,
+      "korrekt": [
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    }
+  ]
+}

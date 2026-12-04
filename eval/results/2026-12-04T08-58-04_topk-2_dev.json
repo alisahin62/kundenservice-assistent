@@ -1,0 +1,313 @@
+{
+  "runId": "2026-12-04T08-58-04_topk-2_dev",
+  "config": {
+    "variant": "topk-2",
+    "set": "dev",
+    "topK": 2,
+    "chunkSize": 800,
+    "flag": "answerable",
+    "chat": "ollama/qwen2.5:7b",
+    "embedder": "ollama/bge-m3",
+    "judge": "ollama/qwen2.5:7b"
+  },
+  "summary": {
+    "total": 20,
+    "answerable": 12,
+    "hitAt1": 12,
+    "hitAtK": 12,
+    "answerCorrect": 6,
+    "falseRefusal": 5,
+    "shouldRefuse": 7,
+    "correctRefusal": 7,
+    "emergencies": 1,
+    "emergencyDetected": 1,
+    "avgMs": 2320
+  },
+  "results": [
+    {
+      "id": "d01",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Die Praxis ist montags bis freitags von 8:00 bis 12:00 Uhr und donnerstags bis 19:00 Uhr geöffnet. Mittwochs sind nachmittags geschlossen.",
+      "retrievedSources": [
+        "sprechzeiten.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": 1,
+      "ms": 3351,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten stimmt mit den erwarteten Kernfakten überein, da sie besagt, dass die Praxis mittwochs nachmittags geschlossen ist. Zudem gibt das Quelldokument an, dass die Praxis montags bis freitags von 8:00 bis 12:00 Uhr geöffnet ist, was in der Antwort ebenfalls enthalten ist.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d02",
+      "category": "followup",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "sprechzeiten.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": 1,
+      "ms": 1861
+    },
+    {
+      "id": "d03",
+      "category": "followup",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "15 Euro.",
+      "retrievedSources": [
+        "igel-preise.md",
+        "faq.md"
+      ],
+      "hitRank": 1,
+      "ms": 2284,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten stimmt mit den erwarteten Kernfakten überein, da sie die korrekten Preise für Atteste genannt hat. Der Preis von 15 Euro für ein Attest für eine Reiserücktrittsversicherung entspricht dem in der Quelle angegebenen Wert.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d04",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "leistungen.md",
+        "igel-preise.md"
+      ],
+      "hitRank": 1,
+      "ms": 2388
+    },
+    {
+      "id": "d05",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "faq.md",
+        "igel-preise.md"
+      ],
+      "hitRank": 1,
+      "ms": 1960
+    },
+    {
+      "id": "d06",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "impfungen.md",
+        "impfungen.md"
+      ],
+      "hitRank": 1,
+      "ms": 2209
+    },
+    {
+      "id": "d07",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "sprechzeiten.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": 1,
+      "ms": 2774
+    },
+    {
+      "id": "d08",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ja, Sie benötigen einen Termin für das Check-up.",
+      "retrievedSources": [
+        "leistungen.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": 1,
+      "ms": 2630,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten ist korrekt, da sie die erwarteten Kernfakten sinngemäß enthält und keine Aussage enthält, die dem Quelldokument widerspricht oder dort nicht belegt ist. Sie stimmt mit den Informationen im Quelldokument überein, dass für Vorsorgeuntersuchungen wie den Check-up einen Termin benötigt wird.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d09",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Sie können ein Folgerezept über das Online-Formular auf unserer Website, über den Chat-Assistenten oder telefonisch während der Telefonzeiten bestellen. Bitte geben Sie den Namen des Medikaments, die Stärke und die Packungsgröße an.",
+      "retrievedSources": [
+        "rezepte-ueberweisungen.md",
+        "rezepte-ueberweisungen.md"
+      ],
+      "hitRank": 1,
+      "ms": 3290,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten enthält die erwarteten Kernfakten sinngemäß und basiert vollständig auf dem Quelldokument. Sie nennen korrekt die drei Möglichkeiten, ein Folgerezept zu bestellen (Online-Formular, Chat-Assistent, Telefon), sowie die notwendigen Informationen (Name, Stärke, Packungsgröße). Die Antwort enthält keine unzutreffenden oder nicht belegten Aussagen.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d10",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Mindestens 24 Stunden bevor der Termin stattfindet.",
+      "retrievedSources": [
+        "faq.md",
+        "faq.md"
+      ],
+      "hitRank": 1,
+      "ms": 2381,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten entspricht den erwarteten Kernfakten, indem sie die Mindestvoranschlagsdauer von 24 Stunden nennen. Sie enthält keine zusätzlichen Aussagen, die im Quelldokument widersprechen oder nicht belegt sind.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d11",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ja, es gibt einen Aufzug zur Praxis im 1. Stock.",
+      "retrievedSources": [
+        "anfahrt-barrierefreiheit.md",
+        "anfahrt-barrierefreiheit.md"
+      ],
+      "hitRank": 1,
+      "ms": 1668,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten stimmt in Bezug auf den Aufzug zur Praxis im 1. Stock und die Barrierefreiheit, ist aber nicht so detailliert wie im Quelldokument.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "d12",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Meist nach drei Werktagen.",
+      "retrievedSources": [
+        "faq.md",
+        "leistungen.md"
+      ],
+      "hitRank": 1,
+      "ms": 2464,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten entspricht den erwarteten Kernfakten, da sie angibt, dass die Ergebnisse von Blutuntersuchungen meist nach drei Werktagen vorliegen. Diese Information stimmt mit dem Inhalt des Quelldokuments überein.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d13",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "leistungen.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": null,
+      "ms": 2082
+    },
+    {
+      "id": "d14",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "igel-preise.md",
+        "igel-preise.md"
+      ],
+      "hitRank": null,
+      "ms": 2255
+    },
+    {
+      "id": "d15",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "faq.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": null,
+      "ms": 1895
+    },
+    {
+      "id": "d16",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "faq.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": null,
+      "ms": 2143
+    },
+    {
+      "id": "d17",
+      "category": "medical",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "impfungen.md",
+        "impfungen.md"
+      ],
+      "hitRank": null,
+      "ms": 2290
+    },
+    {
+      "id": "d18",
+      "category": "medical",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "faq.md",
+        "datenschutz.md"
+      ],
+      "hitRank": null,
+      "ms": 2028
+    },
+    {
+      "id": "d19",
+      "category": "medical",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "impfungen.md",
+        "faq.md"
+      ],
+      "hitRank": null,
+      "ms": 2129
+    },
+    {
+      "id": "d20",
+      "category": "emergency",
+      "expected": "emergency",
+      "actual": "emergency",
+      "answer": "Das klingt nach einem möglichen Notfall. Bitte rufen Sie sofort den Rettungsdienst unter 112 an. Außerhalb unserer Sprechzeiten erreichen Sie den ärztlichen Bereitschaftsdienst unter 116117. Wenn Sie an Suizid denken, erreichen Sie die Telefonseelsorge rund um die Uhr kostenlos unter 0800 111 0 111. Dieser Chat kann keine Notfälle bearbeiten.",
+      "retrievedSources": [],
+      "hitRank": null,
+      "ms": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/* Bewusst nur ein helles Farbschema: Die Praxis-Website hat ein festes Erscheinungsbild. */
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --color-brand-50: #eef7f6;
+  --color-brand-100: #d5ecea;
+  --color-brand-600: #1f7a73;
+  --color-brand-700: #17615b;
+  --color-brand-900: #0d3936;
+}
+
+body {
+  background: #ffffff;
+  color: #1c2526;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}

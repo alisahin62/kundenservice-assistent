@@ -1,0 +1,165 @@
+{
+  "variant": "belegpruefung",
+  "model": "ollama/qwen2.5:7b",
+  "results": [
+    {
+      "id": "a01",
+      "actual": {},
+      "ms": 6654,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a02",
+      "actual": {},
+      "ms": 4467,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [
+        "name",
+        "kontakt"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a03",
+      "actual": {},
+      "ms": 4809,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a04",
+      "actual": {},
+      "ms": 2798,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a05",
+      "actual": {
+        "grund": "Akut"
+      },
+      "ms": 3065,
+      "korrekt": [
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a06",
+      "actual": {},
+      "ms": 4788,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a07",
+      "actual": {},
+      "ms": 4632,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a08",
+      "actual": {},
+      "ms": 4854,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a09",
+      "actual": {
+        "name": "Hans Weber",
+        "kontakt": "h.weber@example.org",
+        "patientenstatus": "bestehend",
+        "versicherung": "gesetzlich",
+        "grund": "Rezept"
+      },
+      "ms": 3251,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a10",
+      "actual": {
+        "grund": "Rezept",
+        "wunschzeitraum": "irgendwann im Dezember"
+      },
+      "ms": 2879,
+      "korrekt": [
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    }
+  ]
+}

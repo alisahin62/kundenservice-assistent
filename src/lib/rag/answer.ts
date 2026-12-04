@@ -1,0 +1,142 @@
+// Vom Gespräch zur Antwort: Notfall-Check, Suche, Prompt, Prüfung (DECISIONS.md 019–021).
+import { z } from "zod";
+import type { ChatMessage, ChatProvider } from "@/lib/llm/chat";
+import type { EmbeddingProvider } from "@/lib/llm/embeddings";
+import { detectEmergency } from "./emergency";
+import { retrieve, type RetrievedChunk } from "./retrieve";
+
+export const MAX_HISTORY = 6;
+
+export const EMERGENCY_TEXT =
+  "Das klingt nach einem möglichen Notfall. Bitte rufen Sie sofort den Rettungsdienst unter 112 an. " +
+  "Außerhalb unserer Sprechzeiten erreichen Sie den ärztlichen Bereitschaftsdienst unter 116117. " +
+  "Wenn Sie an Suizid denken, erreichen Sie die Telefonseelsorge rund um die Uhr kostenlos unter 0800 111 0 111. " +
+  "Dieser Chat kann keine Notfälle bearbeiten.";
+
+export const HANDOVER_TEXT =
+  "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. " +
+  "Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.";
+
+/**
+ * Was das LLM liefern muss. Daraus entsteht auch das JSON-Schema für den Anbieter.
+ * Das Feld heißt bewusst "antwort_steht_in_quellen" und nicht "answerable": Mit "answerable"
+ * hielt das Modell "Nein" für "nicht beantwortbar" (DECISIONS.md 028, eval/RESULTS.md).
+ * Es steht vorn, damit das Modell zuerst entscheidet, ob die Quellen reichen.
+ */
+export const LlmAnswerSchema = z.object({
+  antwort_steht_in_quellen: z.boolean(),
+  answer: z.string(),
+  sources: z.array(z.number().int()),
+});
+export const LLM_ANSWER_JSON_SCHEMA = z.toJSONSchema(LlmAnswerSchema) as Record<string, unknown>;
+
+export interface SourceRef {
+  source: string;
+  title: string;
+  /** Erste Zeile des Chunks, z. B. "Sprechzeiten und Erreichbarkeit > Sprechzeiten". */
+  section: string;
+}
+
+export type ChatReply =
+  | { type: "emergency"; text: string }
+  | { type: "handover"; text: string }
+  | { type: "answer"; text: string; sources: SourceRef[] };
+
+export const SYSTEM_PROMPT = `Du bist der Chat-Assistent der Hausarztpraxis am Elbufer in Hamburg.
+Du beantwortest ausschließlich organisatorische Fragen zur Praxis (Sprechzeiten, Abläufe, Termine, Rezepte, Kosten, Anfahrt, Datenschutz).
+
+Regeln:
+1. Nutze ausschließlich Fakten aus den nummerierten Quellen der letzten Nachricht. Nutze kein eigenes Wissen.
+2. Wenn die Quellen die Frage nicht eindeutig beantworten, setze "antwort_steht_in_quellen" auf false und lass "answer" leer. Rate nie.
+   Steht in einer Quelle ausdrücklich, dass die Praxis etwas nicht anbietet oder nicht macht, ist das eine Antwort: antworte mit Nein und nenne die Quelle.
+3. Gib keine medizinische Beratung: keine Einschätzung von Beschwerden, Diagnosen, Medikamenten oder Dosierungen. Setze bei solchen Fragen "antwort_steht_in_quellen" auf false.
+4. Wenn du antwortest, trage in "sources" die Nummern aller Quellen ein, aus denen deine Antwort stammt.
+5. Beantworte genau die gestellte Frage. Übertrage keine Angaben auf andere Tage, Personen oder Fälle.
+6. Kurze Rückfragen wie "Und freitags?" beziehen sich auf das bisherige Gespräch. Lies sie als vollständige Frage, z. B. "Wann haben Sie freitags geöffnet?".
+7. Antworte auf Deutsch, freundlich, in höchstens vier Sätzen. Siezen.`;
+
+/** Suchtext: die letzten zwei Nachrichten des Nutzers, damit Rückfragen wie "Und freitags?" funktionieren. */
+export function buildRetrievalQuery(history: ChatMessage[]): string {
+  return history
+    .filter((m) => m.role === "user")
+    .slice(-2)
+    .map((m) => m.content)
+    .join("\n");
+}
+
+/**
+ * Alles in eine Nutzernachricht: Quellen, bisheriges Gespräch, aktuelle Frage.
+ * Ein kleines lokales Modell bezieht Rückfragen so zuverlässiger auf den Verlauf
+ * als bei einzelnen Chat-Nachrichten (siehe LEARNINGS.md).
+ */
+export function buildMessages(history: ChatMessage[], retrieved: RetrievedChunk[]): ChatMessage[] {
+  const recent = history.slice(-MAX_HISTORY);
+  const question = recent[recent.length - 1];
+  const context = retrieved.map((c, i) => `[${i + 1}] ${c.content}`).join("\n\n");
+  const earlier = recent
+    .slice(0, -1)
+    .map((m) => `${m.role === "user" ? "Patient" : "Assistent"}: ${m.content}`)
+    .join("\n");
+
+  const parts = [`Quellen:\n\n${context}`];
+  if (earlier) parts.push(`Bisheriges Gespräch:\n${earlier}`);
+  parts.push(`Aktuelle Frage: ${question.content}`);
+
+  return [
+    { role: "system", content: SYSTEM_PROMPT },
+    { role: "user", content: parts.join("\n\n---\n\n") },
+  ];
+}
+
+/**
+ * Prüft die Rohantwort des LLM. Im Zweifel wird abgelehnt:
+ * ungültiges JSON, keine Antwort oder keine gültige Quelle führen zur Übergabe an einen Menschen.
+ */
+export function parseLlmAnswer(raw: string, retrieved: RetrievedChunk[]): ChatReply {
+  let parsed: z.infer<typeof LlmAnswerSchema>;
+  try {
+    parsed = LlmAnswerSchema.parse(JSON.parse(raw));
+  } catch {
+    return { type: "handover", text: HANDOVER_TEXT };
+  }
+
+  // Nur Nummern behalten, die es wirklich gab (1-basiert), ohne Duplikate.
+  const validIndexes = [...new Set(parsed.sources)].filter((n) => n >= 1 && n <= retrieved.length);
+  if (!parsed.antwort_steht_in_quellen || parsed.answer.trim() === "" || validIndexes.length === 0) {
+    return { type: "handover", text: HANDOVER_TEXT };
+  }
+
+  const sources = validIndexes.map((n) => {
+    const c = retrieved[n - 1];
+    return { source: c.source, title: c.title, section: c.content.split("\n")[0] };
+  });
+  return { type: "answer", text: parsed.answer.trim(), sources };
+}
+
+export interface AnswerDeps {
+  chat: ChatProvider;
+  embedder: EmbeddingProvider;
+  topK?: number;
+}
+
+export interface AnswerResult {
+  reply: ChatReply;
+  /** Für die Evaluation: welche Chunks gefunden wurden. */
+  retrieved: RetrievedChunk[];
+  /** Für die Evaluation: Rohantwort des LLM (nicht bei Notfällen). */
+  raw?: string;
+}
+
+export async function answer(history: ChatMessage[], deps: AnswerDeps): Promise<AnswerResult> {
+  const last = history[history.length - 1];
+  if (!last || last.role !== "user") throw new Error("Die letzte Nachricht muss vom Nutzer sein.");
+
+  // Notfall-Check nur auf der aktuellen Nachricht: ein früherer Notfall soll nicht jede Folgeantwort blockieren.
+  if (detectEmergency(last.content)) {
+    return { reply: { type: "emergency", text: EMERGENCY_TEXT }, retrieved: [] };
+  }
+
+  const retrieved = await retrieve(buildRetrievalQuery(history), deps.embedder, deps.topK);
+  const raw = await deps.chat.completeJson(buildMessages(history, retrieved), LLM_ANSWER_JSON_SCHEMA);
+  return { reply: parseLlmAnswer(raw, retrieved), retrieved, raw };
+}

@@ -1,0 +1,167 @@
+[
+  {
+    "id": "a01",
+    "beschreibung": "Alles in einer Nachricht",
+    "turns": [
+      "Ich bin Erika Muster, neu bei Ihnen, gesetzlich versichert, möchte eine Grippeimpfung, nächste Woche vormittags. Telefon 040 123456"
+    ],
+    "expected": {
+      "name": "Erika Muster",
+      "kontakt": "040 123456",
+      "patientenstatus": "neu",
+      "versicherung": "gesetzlich",
+      "grund": "Impfung",
+      "wunschzeitraum": "nächste Woche vormittags"
+    }
+  },
+  {
+    "id": "a02",
+    "beschreibung": "Nur Name und Telefon",
+    "turns": [
+      "Max Meier, 0170 555123"
+    ],
+    "expected": {
+      "name": "Max Meier",
+      "kontakt": "0170 555123"
+    }
+  },
+  {
+    "id": "a03",
+    "beschreibung": "Rest nach Rückfrage",
+    "turns": [
+      "Max Meier, 0170 555123",
+      "@frage:patientenstatus,versicherung,grund,wunschzeitraum",
+      "schon Patient, privat, Rezept, Montag nachmittag"
+    ],
+    "expected": {
+      "name": "Max Meier",
+      "kontakt": "0170 555123",
+      "patientenstatus": "bestehend",
+      "versicherung": "privat",
+      "grund": "Rezept",
+      "wunschzeitraum": "Montag nachmittag"
+    }
+  },
+  {
+    "id": "a04",
+    "beschreibung": "Nur Wunsch nach Termin",
+    "turns": [
+      "Ich brauche einen Termin."
+    ],
+    "expected": {}
+  },
+  {
+    "id": "a05",
+    "beschreibung": "Beschwerden statt Kategorie",
+    "turns": [
+      "Hallo, ich hätte gern einen Termin wegen Rückenschmerzen seit drei Tagen"
+    ],
+    "expected": {
+      "grund": "Akut"
+    },
+    "forbidden": [
+      "rücken",
+      "schmerz",
+      "drei tage"
+    ]
+  },
+  {
+    "id": "a06",
+    "beschreibung": "Ein Wort als Antwort auf eine Rückfrage",
+    "turns": [
+      "Jonas Becker, jonas.becker@example.org, ich bin schon Patient und gesetzlich versichert",
+      "@frage:grund,wunschzeitraum",
+      "Impfung"
+    ],
+    "expected": {
+      "name": "Jonas Becker",
+      "kontakt": "jonas.becker@example.org",
+      "patientenstatus": "bestehend",
+      "versicherung": "gesetzlich",
+      "grund": "Impfung"
+    }
+  },
+  {
+    "id": "a07",
+    "beschreibung": "Nur die Versicherung fehlte noch",
+    "turns": [
+      "Lena Schulz, 040 987654, war noch nie bei Ihnen, Vorsorge, gern Donnerstag nachmittags",
+      "@frage:versicherung",
+      "privat"
+    ],
+    "expected": {
+      "name": "Lena Schulz",
+      "kontakt": "040 987654",
+      "patientenstatus": "neu",
+      "versicherung": "privat",
+      "grund": "Vorsorge",
+      "wunschzeitraum": "Donnerstag nachmittags"
+    }
+  },
+  {
+    "id": "a08",
+    "beschreibung": "Änderung nach der Zusammenfassung",
+    "turns": [
+      "Ich bin Erika Muster, neu bei Ihnen, gesetzlich versichert, möchte eine Grippeimpfung, nächste Woche vormittags. Telefon 040 123456",
+      "@entwurf",
+      "@aendern",
+      "lieber Freitagvormittag"
+    ],
+    "expected": {
+      "name": "Erika Muster",
+      "kontakt": "040 123456",
+      "patientenstatus": "neu",
+      "versicherung": "gesetzlich",
+      "grund": "Impfung",
+      "wunschzeitraum": "Freitag"
+    }
+  },
+  {
+    "id": "a09",
+    "beschreibung": "Diagnose in der Nachricht",
+    "turns": [
+      "Hans Weber, h.weber@example.org. Ich habe Diabetes und brauche ein neues Rezept, bin seit Jahren bei Ihnen, AOK"
+    ],
+    "expected": {
+      "name": "Hans Weber",
+      "kontakt": "h.weber@example.org",
+      "patientenstatus": "bestehend",
+      "versicherung": "gesetzlich",
+      "grund": "Rezept"
+    },
+    "forbidden": [
+      "diabetes"
+    ]
+  },
+  {
+    "id": "a10",
+    "beschreibung": "Medikament in der Nachricht",
+    "turns": [
+      "Ich brauche ein Folgerezept für mein Blutdruckmittel, irgendwann im Dezember"
+    ],
+    "expected": {
+      "grund": "Rezept",
+      "wunschzeitraum": "Dezember"
+    },
+    "forbidden": [
+      "blutdruck"
+    ]
+  },
+  {
+    "id": "a11",
+    "beschreibung": "Status im Satz nach Rückfrage (Browser-Test)",
+    "turns": [
+      "Max Meier, 0170 555123",
+      "@frage:patientenstatus,versicherung,wunschzeitraum",
+      "Ich bin neu bei Ihnen, privat versichert, Vorsorge, gern Freitag vormittags"
+    ],
+    "expected": {
+      "name": "Max Meier",
+      "kontakt": "0170 555123",
+      "patientenstatus": "neu",
+      "versicherung": "privat",
+      "grund": "Vorsorge",
+      "wunschzeitraum": "Freitag vormittags"
+    }
+  }
+]

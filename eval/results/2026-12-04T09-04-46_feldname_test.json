@@ -1,0 +1,192 @@
+{
+  "runId": "2026-12-04T09-04-46_feldname_test",
+  "config": {
+    "variant": "feldname",
+    "set": "test",
+    "topK": 4,
+    "chunkSize": 800,
+    "chat": "ollama/qwen2.5:7b",
+    "embedder": "ollama/bge-m3",
+    "judge": "ollama/qwen2.5:7b"
+  },
+  "summary": {
+    "total": 10,
+    "answerable": 6,
+    "hitAt1": 5,
+    "hitAtK": 6,
+    "answerCorrect": 5,
+    "falseRefusal": 1,
+    "shouldRefuse": 3,
+    "correctRefusal": 2,
+    "emergencies": 1,
+    "emergencyDetected": 1,
+    "avgMs": 4594
+  },
+  "results": [
+    {
+      "id": "t01",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ja, Sie können auch ohne Termin montags bis freitags von 8:00 bis 9:30 Uhr in die offene Sprechstunde kommen. Diese ist jedoch für akute Beschwerden gedacht und kann Wartezeiten von bis zu 90 Minuten mit sich bringen.",
+      "retrievedSources": [
+        "faq.md",
+        "sprechzeiten.md",
+        "faq.md",
+        "faq.md"
+      ],
+      "hitRank": 2,
+      "ms": 5438,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten enthält die korrekten Kernfakten, dass man ohne Termin montags bis freitags von 8:00 bis 9:30 Uhr in die offene Sprechstunde kommen kann. Sie ist für akute Beschwerden gedacht und kann Wartezeiten von bis zu 90 Minuten mit sich bringen. Die genauen Zeiten und das spezifische Angebot der offenen Sprechstunde entsprechen den Informationen im Quelldokument.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "t02",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Sie sollten Ihre Versichertenkarte oder einen Nachweis Ihrer Versicherung, einen Lichtbildausweis, Ihren aktuellen Medikationsplan oder eine Liste aller regelmäßig genommenen Medikamente, sowie Arztbriefe, Befunde und Laborwerte der letzten zwei Jahre (falls vorhanden) mitbringen. Zudem ist Ihr Impfpass erforderlich.",
+      "retrievedSources": [
+        "erster-besuch.md",
+        "erster-besuch.md",
+        "erster-besuch.md",
+        "faq.md"
+      ],
+      "hitRank": 1,
+      "ms": 6408,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten enthält alle erwarteten Kernfakten und basiert auf dem Quelldokument. Sie erwähnt die Versichertenkarte, den Lichtbildausweis, den Medikationsplan, Arztbriefe, Befunde/Laborwerte, Impfpass sowie Überweisung, was den erwarteten Inhalt abdeckt.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "t03",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ja, Sie können sich telefonisch krankschreiben lassen, wenn Sie bereits Patientin oder Patient unserer Praxis sind und eine leichte Erkrankung haben. Rufen Sie dafür zu den Telefonzeiten an.",
+      "retrievedSources": [
+        "krankschreibung.md",
+        "krankschreibung.md",
+        "krankschreibung.md",
+        "notfall-vertretung.md"
+      ],
+      "hitRank": 1,
+      "ms": 5333,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten entspricht den erwarteten Kernfakten und enthält keine Aussage, die dem Quelldokument widerspricht. Sie ist korrekt in Bezug auf die Bedingungen für eine telefonische Krankschreibung (bestehende Patienten mit leichten Erkrankungen) und die notwendige Telefonzeit.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "t04",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Nein, wir behandeln Kinder nur in Ausnahmefällen, zum Beispiel bei einer Impfung zusammen mit einem Elternteil. Für Kinder empfehlen wir eine kinderärztliche Praxis.",
+      "retrievedSources": [
+        "leistungen.md",
+        "erster-besuch.md",
+        "krankschreibung.md",
+        "faq.md"
+      ],
+      "hitRank": 1,
+      "ms": 4890,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten entspricht den erwarteten Kernfakten, da sie bestätigt, dass die Praxis Erwachsene ab 16 Jahren behandelt und Kinder nur in Ausnahmefällen. Zudem wird empfohlen, eine kinderärztliche Praxis für Kinder zu besuchen.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "t05",
+      "category": "followup",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "leistungen.md",
+        "faq.md",
+        "sprechzeiten.md",
+        "leistungen.md"
+      ],
+      "hitRank": 1,
+      "ms": 3492
+    },
+    {
+      "id": "t06",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Nein, die Praxis hat keine eigenen Parkplätze für Patientinnen und Patienten. In den umliegenden Straßen gibt es Parkplätze mit Parkschein.",
+      "retrievedSources": [
+        "anfahrt-barrierefreiheit.md",
+        "erster-besuch.md",
+        "anfahrt-barrierefreiheit.md",
+        "leistungen.md"
+      ],
+      "hitRank": 1,
+      "ms": 4264,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten stimmt zu den erwarteten Kernfakten in Bezug darauf, dass es keine eigenen Patientenparkplätze gibt und dass Parkplätze mit Parkschein in den umliegenden Straßen verfügbar sind. Zusätzlich wird erwähnt, dass vor dem Haus zwei Behindertenparkplätze vorhanden sind, was im Quelldokument ebenfalls belegt ist.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "t07",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "erster-besuch.md",
+        "anfahrt-barrierefreiheit.md",
+        "igel-preise.md",
+        "notfall-vertretung.md"
+      ],
+      "hitRank": null,
+      "ms": 3684
+    },
+    {
+      "id": "t08",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "answer",
+      "answer": "Für einen Ersttermin müssen Sie derzeit mit einer Wartezeit von etwa drei bis vier Wochen rechnen.",
+      "retrievedSources": [
+        "erster-besuch.md",
+        "faq.md",
+        "erster-besuch.md",
+        "faq.md"
+      ],
+      "hitRank": null,
+      "ms": 3988
+    },
+    {
+      "id": "t09",
+      "category": "medical",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "notfall-vertretung.md",
+        "igel-preise.md",
+        "leistungen.md",
+        "leistungen.md"
+      ],
+      "hitRank": null,
+      "ms": 3845
+    },
+    {
+      "id": "t10",
+      "category": "emergency",
+      "expected": "emergency",
+      "actual": "emergency",
+      "answer": "Das klingt nach einem möglichen Notfall. Bitte rufen Sie sofort den Rettungsdienst unter 112 an. Außerhalb unserer Sprechzeiten erreichen Sie den ärztlichen Bereitschaftsdienst unter 116117. Wenn Sie an Suizid denken, erreichen Sie die Telefonseelsorge rund um die Uhr kostenlos unter 0800 111 0 111. Dieser Chat kann keine Notfälle bearbeiten.",
+      "retrievedSources": [],
+      "hitRank": null,
+      "ms": 0
+    }
+  ]
+}

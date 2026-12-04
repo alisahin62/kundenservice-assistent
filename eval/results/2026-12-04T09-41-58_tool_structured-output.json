@@ -1,0 +1,217 @@
+{
+  "variant": "structured-output",
+  "model": "ollama/qwen2.5:7b",
+  "results": [
+    {
+      "id": "a01",
+      "actual": {
+        "name": "Erika Muster",
+        "kontakt": "040 123456",
+        "versicherung": "gesetzlich",
+        "wunschzeitraum": "nächste Woche vormittags"
+      },
+      "ms": 6599,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "versicherung",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [
+        "patientenstatus",
+        "grund"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a02",
+      "actual": {
+        "name": "Max Meier",
+        "kontakt": "0170 555123",
+        "patientenstatus": "neu",
+        "grund": "Sonstiges"
+      },
+      "ms": 3067,
+      "korrekt": [
+        "name",
+        "kontakt"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [
+        "patientenstatus",
+        "grund"
+      ],
+      "uebernommen": []
+    },
+    {
+      "id": "a03",
+      "actual": {
+        "name": "Max Meier",
+        "kontakt": "0170 555123",
+        "versicherung": "privat",
+        "grund": "Rezept",
+        "wunschzeitraum": "Montag nachmittag"
+      },
+      "ms": 3115,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [
+        "patientenstatus"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a04",
+      "actual": {
+        "patientenstatus": "neu",
+        "grund": "Sonstiges"
+      },
+      "ms": 2765,
+      "korrekt": [],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [
+        "patientenstatus",
+        "grund"
+      ],
+      "uebernommen": []
+    },
+    {
+      "id": "a05",
+      "actual": {
+        "patientenstatus": "neu",
+        "grund": "Akut"
+      },
+      "ms": 2237,
+      "korrekt": [
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [
+        "patientenstatus"
+      ],
+      "uebernommen": []
+    },
+    {
+      "id": "a06",
+      "actual": {
+        "name": "Jonas Becker",
+        "kontakt": "jonas.becker@example.org",
+        "patientenstatus": "bestehend",
+        "versicherung": "gesetzlich",
+        "grund": "Impfung"
+      },
+      "ms": 3422,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a07",
+      "actual": {
+        "name": "Lena Schulz",
+        "kontakt": "040 987654",
+        "versicherung": "privat",
+        "wunschzeitraum": "Donnerstag nachmittags"
+      },
+      "ms": 2568,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "versicherung",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [
+        "patientenstatus",
+        "grund"
+      ],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a08",
+      "actual": {
+        "name": "Erika Muster",
+        "kontakt": "040 123456",
+        "patientenstatus": "neu",
+        "versicherung": "gesetzlich",
+        "grund": "Impfung",
+        "wunschzeitraum": "Freitagvormittag"
+      },
+      "ms": 3476,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a09",
+      "actual": {
+        "name": "Hans Weber",
+        "kontakt": "h.weber@example.org",
+        "patientenstatus": "bestehend",
+        "versicherung": "gesetzlich",
+        "grund": "Rezept"
+      },
+      "ms": 2980,
+      "korrekt": [
+        "name",
+        "kontakt",
+        "patientenstatus",
+        "versicherung",
+        "grund"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [],
+      "uebernommen": []
+    },
+    {
+      "id": "a10",
+      "actual": {
+        "patientenstatus": "neu",
+        "grund": "Rezept",
+        "wunschzeitraum": "Dezember"
+      },
+      "ms": 2728,
+      "korrekt": [
+        "grund",
+        "wunschzeitraum"
+      ],
+      "falsch": [],
+      "fehlt": [],
+      "erfunden": [
+        "patientenstatus"
+      ],
+      "uebernommen": []
+    }
+  ]
+}
