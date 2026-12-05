@@ -158,7 +158,7 @@ npm run eval:tool -- --variant my-change       # 11 appointment conversations
 |---|---|---|
 | Right section ranked first (Hit@1) | 100 % (12/12) | 83 % (5/6) |
 | Answer correct (LLM judge) | 83 % (10/12) | 83 % (5/6) |
-| Answer correct (manual review, Claude Code) | 75 % (9/12) | 83 % (5/6) |
+| Answer correct (manual review) | 75 % (9/12) | 83 % (5/6) |
 | Wrongly declined | 17 % (2/12) | 17 % (1/6) |
 | Correctly declined (not in docs / medical) | 100 % (7/7) | 67 % (2/3) |
 | Emergency detected | 1/1 | 1/1 |
@@ -180,7 +180,7 @@ The held-out set found a failure the dev set had no example of. Asked about wait
 
 ### How far to trust these numbers
 
-- **The judge is the same 7B model that answers.** The plan was a stronger cloud judge (Mistral), but API access needs a paid plan, so it runs locally (DECISIONS.md 025). It misses wrong extra claims: in question d01 the assistant says the practice is open on Friday afternoons, which it is not, and the judge accepts it. That is why there is a manual-review row. The first manual pass was done during development together with Claude Code; the files in [`eval/handcheck/`](eval/handcheck/) are set up for an independent check.
+- **The judge is the same 7B model that answers.** The plan was a stronger cloud judge (Mistral), but API access needs a paid plan, so it runs locally (DECISIONS.md 025). It misses wrong extra claims: in question d01 the assistant says the practice is open on Friday afternoons, which it is not, and the judge accepts it. That is why there is a manual-review row. I reviewed the held-out test set myself and confirmed all 5 judge verdicts ([`eval/handcheck/`](eval/handcheck/2026-12-04T09-04-46_feldname_test.md)). The dev-set reviews were done during development together with Claude Code.
 - **The sets are small.** With 12 answerable dev questions, one question is 8 percentage points. The numbers show the direction and the kind of errors, not a statistically robust accuracy.
 - Hit@k, "wrongly declined", "correctly declined" and "emergency" do not depend on the judge.
 

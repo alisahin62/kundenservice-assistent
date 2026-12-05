@@ -21,6 +21,6 @@ Eine Zeile pro Lauf. Details in `eval/results/`.
   - feldname / dev: 9/12 statt 10/12. Wieder d01.
   - final / dev (Endstand nach Phase 7, gleiche Einstellungen wie feldname): 9/12 statt 10/12. Wieder d01: „montags bis freitags … 15:00 bis 18:00 Uhr“, freitags ist nachmittags aber geschlossen.
   - final-rezepte / dev (Wissensbasis korrigiert: Folgerezepte nicht mehr über Chat oder Formular, LEARNINGS.md): 9/12 statt 10/12. Wieder nur d01. d09 nennt jetzt Telefon und Empfang.
-  - feldname / test: 5/6, Übereinstimmung mit dem Judge bei 5/5 Urteilen. t03 ist korrekt, aber unvollständig (die Höchstdauer von fünf Tagen fehlt).
+  - feldname / test: 5/6, Übereinstimmung mit dem Judge bei 5/5 Urteilen, vom Autor bestätigt (2026-12-05). t03 ist korrekt, aber unvollständig (die Höchstdauer von fünf Tagen fehlt).
 - **Unabhängig vom Judge** sind Hit@1, Hit@k, „fälschlich abgelehnt“, „korrekt abgelehnt“ und „Notfall“. Sie beruhen nur auf der Antwortart.
 - **Testset (feldname / test):** Dieser Lauf wurde genau einmal gemacht, nach Abschluss aller Vergleiche. Danach wurde nichts mehr angepasst.
