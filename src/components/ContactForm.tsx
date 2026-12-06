@@ -33,7 +33,7 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <p role="status" className="mt-8 rounded-md bg-brand-50 px-4 py-3 text-brand-900">
+      <p role="status" className="mt-8 rounded-xl bg-brand-50 px-4 py-3 text-brand-900">
         Vielen Dank! Ihre Anfrage ist bei uns angekommen. Wir melden uns innerhalb von zwei Werktagen.
       </p>
     );
@@ -62,7 +62,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={sending}
-        className="rounded-md bg-brand-700 px-5 py-2.5 font-medium text-white hover:bg-brand-900 disabled:opacity-50"
+        className="inline-flex min-h-11 items-center rounded-full bg-brand-700 px-6 font-medium text-white hover:bg-brand-900 disabled:opacity-50"
       >
         {sending ? "Wird gesendet …" : "Anfrage senden"}
       </button>
@@ -71,7 +71,7 @@ export function ContactForm() {
 }
 
 const inputClass =
-  "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 focus:border-brand-600 focus:outline-none";
+  "mt-1.5 block w-full rounded-xl border border-line bg-white px-3 py-2.5 focus:border-brand-700 focus-visible:outline-offset-0";
 
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
