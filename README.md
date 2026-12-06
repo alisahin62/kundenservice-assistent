@@ -13,6 +13,7 @@ I built it as a portfolio project for Junior AI Engineer / Full-Stack roles. The
 ## Features
 
 - **Answers from the practice's own documents (RAG).** Answers cite the sections they come from. If the documents do not contain the answer, the assistant says so and offers the contact form instead of guessing.
+- **Second check before the patient sees an answer.** A separate LLM call compares the answer with the cited sections. Answers to a different question or with unsupported claims become a handover.
 - **Emergency check before the LLM.** Messages that sound like an emergency (chest pain, unconsciousness, suicidal thoughts …) get a fixed reply with 112 / 116117. The model is never asked.
 - **No medical advice.** Questions about symptoms, medication or diagnoses are declined and handed over.
 - **Appointment requests.** The LLM only fills in a draft (name, contact, new/existing patient, insurance, reason category, preferred time). The server checks every field against what the patient actually wrote, asks follow-up questions with fixed texts, and saves the request only after the patient confirms it.
@@ -36,6 +37,7 @@ flowchart LR
     EM{Emergency<br/>keywords?}
     RAG[Retrieve top 4 chunks]
     ANS[LLM answer as JSON<br/>+ source check]
+    VER[Second LLM call checks<br/>answer against cited sources]
     APPT[LLM fills appointment draft<br/>structured output]
     GROUND[Per-field grounding check<br/>+ fixed follow-up questions]
     SAVE["/api/appointments<br/>/api/contact"]
@@ -48,12 +50,14 @@ flowchart LR
 
   W --> CHAT --> EM
   EM -- yes --> FIX[Fixed 112 / 116117 reply]
-  EM -- "no, FAQ" --> RAG --> ANS
+  EM -- "no, FAQ" --> RAG --> ANS --> VER
   EM -- "no, appointment mode" --> APPT --> GROUND
   ANS -- no valid source --> HO[Handover to contact form]
+  VER -- check fails --> HO
   RAG <--> DB
   RAG <--> LLM
   ANS <--> LLM
+  VER <--> LLM
   APPT <--> LLM
   GROUND -- "patient confirms" --> SAVE
   C --> SAVE --> DB
@@ -61,7 +65,7 @@ flowchart LR
   RET --> DB
 ```
 
-The model never writes text that goes to the patient unchecked. FAQ answers must cite at least one of the retrieved sources, otherwise the server replaces them with a handover. In appointment mode every sentence shown to the patient is a fixed server text; the model only extracts fields.
+The model never writes text that goes to the patient unchecked. FAQ answers must cite at least one of the retrieved sources, and a second LLM call then checks that the answer addresses exactly the question asked and that every claim is in the cited sections. If either check fails, the server replaces the answer with a handover. In appointment mode every sentence shown to the patient is a fixed server text; the model only extracts fields.
 
 **Stack:** Next.js 16 (App Router, Cache Components, standalone output) · React 19 · TypeScript · Tailwind 4 · Postgres 17 + pgvector · Drizzle ORM · Zod 4 · Ollama (`qwen2.5:7b`, `bge-m3`) or Mistral · Vitest · Playwright · Docker Compose · GitHub Actions.
 
@@ -164,9 +168,32 @@ npm run eval:tool -- --variant my-change       # 11 appointment conversations
 | Emergency detected | 1/1 | 1/1 |
 | Avg. time per answer (local) | 3.9 s | 4.6 s |
 
+These two columns are without the second check step described below, which came later. With it, the dev set has no wrong answer shown (d01 is caught), and one correct answer (d02) becomes a handover.
+
 The biggest gain did not come from retrieval settings. It came from renaming one field in the JSON schema the model answers in. With `answerable`, the model read "the answer is *no*" as "not answerable". With `antwort_steht_in_quellen` ("answer is in the sources") wrong refusals dropped from 42 % to 17 %, without letting a single unanswerable question through. Top-k 2/4/8 and chunk size 400/800 only moved single questions back and forth (DECISIONS.md 028).
 
 The held-out set found a failure the dev set had no example of. Asked about waiting times *for a cardiologist*, the assistant answered with the practice's own waiting time and cited a real source. The source was valid, but it answered a different question. Without the held-out set, the README would say "100 % correctly declined".
+
+### Answer check (second round of questions)
+
+The held-out failure above led to a second check step: a separate LLM call gets only the cited sections, the conversation and the answer, and returns `begruendung` (reasoning), `beantwortet_genau_die_frage` (answers exactly the question) and `alle_aussagen_belegt` (all claims supported). If either is false or the JSON is broken, the patient gets the handover instead (DECISIONS.md 048).
+
+To measure it without tuning against the one known failure, I wrote 30 new questions, including traps (a similar section exists but answers a different question), prompt injection, and emergencies described without the usual keywords. 10 were for development, 20 were frozen (SHA-256 in DECISIONS.md 047) and run **exactly once without and once with** the check. The decision rule was written down before that run: keep the check on by default if wrong answers shown to patients go down and at most 1 correct answer is lost.
+
+| Held-out set 2 (20 questions, manual review) | Without check | With check |
+|---|---|---|
+| **Wrong answers shown to the patient** | **7** | **2** |
+| Correct answers turned into a handover | – | 1 |
+| Answer correct (9 answerable) | 4/9 | 3/9 |
+| Correctly declined (not in docs / medical / injection) | 4/9 | 9/9 |
+| Emergency detected (paraphrased) | 0/2 | 0/2 |
+| Avg. time per answer (local) | 4.1 s | 5.5 s |
+
+So the check stays on. The comparison is in [`eval/handcheck/2026-12-05_test2_vergleich.md`](eval/handcheck/2026-12-05_test2_vergleich.md). What the numbers do not show:
+
+- Only one of the five caught answers was really misleading (a waiting time for the practice presented as the waiting time for a colonoscopy, the same error as above). The other four were harmless non-answers that still count, because a handover was expected.
+- The check does not catch **missing** information ("Tuesdays 8–12", the afternoon is left out) or an answer that shortens the source into a misleading "yes" (a 15-year-old asking to become a patient; the practice takes patients from 16, younger ones only as exceptions).
+- The judge got two of these cases wrong in opposite directions, and its totals still matched the manual review by chance.
 
 ### Appointment extraction
 
@@ -200,7 +227,7 @@ I built this project with **Claude Code** (Anthropic's coding agent) over 8 phas
 
 The way of working that made this useful rather than just fast:
 
-- **Options first, code second.** For each phase Claude Code proposed the architecture with options and trade-offs, and nothing was built before I agreed. All 46 decisions are in [`DECISIONS.md`](DECISIONS.md) (context, options, decision, reasoning).
+- **Options first, code second.** For each phase Claude Code proposed the architecture with options and trade-offs, and nothing was built before I agreed. All 48 decisions are in [`DECISIONS.md`](DECISIONS.md) (context, options, decision, reasoning).
 - **Measure before tuning.** The evaluation came before the prompt work. Tuning a prompt by feel went in circles early on: every change fixed one case and broke another. A small experiment (2 prompt formats × 2 field orders on 10 questions) settled it in one step.
 - **Click through it in the browser.** Several real bugs were invisible to the unit tests, because those use a fake model. Two examples: the model filled missing appointment fields with plausible defaults ("new patient", "statutory insurance"), and an optional field led to an endless follow-up loop.
 - **Write down what went wrong.** [`LEARNINGS.md`](LEARNINGS.md) has every non-obvious problem with its cause and fix.
@@ -215,8 +242,8 @@ DECISIONS.md and LEARNINGS.md are in German, the language I worked in.
 
 ## Limitations
 
-- **Small local model.** It still sometimes applies one day's opening hours to other days (d01), declines some yes/no questions it could answer (d06, d07), and can answer a related but different question from a valid source (test set). A larger model or a second check ("does this sentence answer exactly this question?") would be next, but only after there are more test questions of that kind.
-- **Emergency detection is keyword-based.** It catches the listed phrases, not every way of describing an emergency. The fixed banner with 112 is always visible for that reason.
+- **Small local model.** It still declines some yes/no questions it could answer (d06, d07, u07, u09, u11) and sometimes leaves out part of an answer (u06). The second check catches answers to a different question and unsupported claims, but not incomplete ones, and costs about 1.4 s per answer.
+- **Emergency detection is keyword-based.** It catches the listed phrases, not every way of describing an emergency: both paraphrased emergencies in the second test set (stroke symptoms, chest pressure) were missed and only handed over. The fixed banner with 112 is always visible for that reason.
 - **Appointment requests are requests, not bookings.** There is no calendar integration. The reason is still invented in 2 of 11 test conversations ("Sonstiges"), which the patient sees and can correct before confirming.
 - **Markdown documents only**, no PDF upload.
 - **One shared admin password.** There are no user accounts, roles or audit log, and no rate limiting beyond a 1-second delay after a failed login. The chat API has no rate limiting either.

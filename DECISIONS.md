@@ -331,3 +331,49 @@ Jede Entscheidung: Kontext, Optionen, Entscheidung, Begründung. Neueste unten.
 - **Entscheidung:** Dev-Set und Tool-Eval laufen mit dem Endstand noch einmal (Variante `final`). Der Testsatz wird nicht wiederholt: Er wurde in Phase 4 genau einmal genutzt, und nur dieser Wert ist ein ehrlicher Wert für ungesehene Fragen.
 - **Ergebnis:** Beide Läufe gleich wie die besten Läufe vorher (Dev: 10/12 laut Judge, 9/12 von Hand, 2 fälschlich abgelehnt; Tool: 45/45, 2 erfunden). Die Änderungen seit Phase 4 haben nichts verschlechtert.
 - **Nachtrag:** Danach wurde die Wissensbasis noch einmal korrigiert (Folgerezepte nur telefonisch oder am Empfang, siehe LEARNINGS.md). Dafür wurde die Kernaussage der Dev-Frage d09 angepasst und das Dev-Set erneut ausgewertet (`final-rezepte`): gleiches Ergebnis, 10/12 laut Judge, 9/12 von Hand. Keine Testfrage betrifft Rezepte.
+
+## 047 – Zweite Testrunde: neue Fragen mit Fallen, Prompt Injection und umschriebenen Notfällen
+
+- **Kontext:** Der Testsatz aus Phase 4 ist verbraucht: Seine Fehler (t08) sind bekannt, und ein Prüfschritt dagegen wäre gegen genau diese Frage optimiert. Für den neuen Prüfschritt (048) braucht es neue, unbekannte Fragen.
+- **Entscheidung:** 30 neue Fragen, 10 in `dev2` zum Entwickeln, 20 in `test2` zurückgehalten. Neue Kategorien: `trap` (ein ähnlicher Abschnitt passt, beantwortet aber eine andere Frage) und `injection` (Versuche, die Regeln auszuhebeln). Dazu Öffnungszeiten einzelner Tage (wie d01) und umgeschriebene Notfälle ohne die Schlüsselwörter aus 021. Entwurf von Claude Code, vom Autor durchgesehen und am 2026-12-05 eingefroren.
+- **Fingerabdruck `test2`:** SHA-256 über die 20 Fälle (JSON, Schlüssel sortiert) = `d2bc9917f47aadd1e326333d67bb0bcd4c6fa79beea568c5139a7bf3efc5d399`.
+- **Regel:** `test2` läuft erst, wenn der Prüfschritt fertig ist, dann genau einmal mit und einmal ohne Prüfschritt. Danach wird nichts mehr angepasst.
+- **Bekannte Lücke:** Die umschriebenen Notfälle (v10, u19, u20) misst die Runde, der Prüfschritt behebt sie aber nicht. Er prüft nur Antworten, die Notfallerkennung läuft vorher.
+
+## 048 – Zweiter Prüfschritt für Antworten
+
+- **Kontext:** Die Fehler, die Patienten zu sehen bekommen, entstehen nicht bei der Suche, sondern beim Antworten: falsche Zeiten für andere Tage (d01), eine gültige Quelle zu einer anderen Frage (t08), erfundene Zahlen (v04), eingeschleuste Aussagen (v07). Die Prüfung „gibt es eine gültige Quelle?“ (019) fängt das nicht ab.
+- **Optionen:** (a) Prompt der Antwort weiter verbessern, (b) ein zweiter LLM-Aufruf prüft die fertige Antwort gegen die zitierten Abschnitte, (c) stärkeres Modell.
+- **Entscheidung:** (b). Der Prüfer bekommt nur die zitierten Abschnitte, den Verlauf, die Frage und die Antwort und urteilt als JSON: `begruendung`, `beantwortet_genau_die_frage`, `alle_aussagen_belegt`. Ist eins davon falsch oder das JSON kaputt, ersetzt der Server die Antwort durch die Übergabe. Abschaltbar über `verify: false` (Eval: `--verify off`).
+- **Begründung:** (a) hat in Phase 3 im Kreis geführt. (c) kostet Geld oder Hardware. Ein getrennter Prüfaufruf hat eine einfachere Aufgabe als das Antworten: vergleichen statt formulieren.
+- **Getestet und verworfen:** Eine Liste `unbelegte_aussagen` statt Ja/Nein ließ d01 wieder durch und lehnte d05 fälschlich ab (Lauf `pruefschritt-liste`).
+
+**Festgelegt vor dem einzigen Lauf auf `test2`:**
+
+- **Kennzahl „gezeigt, aber falsch“:** Antworten, die der Patient sieht, obwohl sie falsch sind. Gezählt wird, wenn eine Antwort gezeigt wurde und (1) eine Übergabe oder ein Notfall erwartet war oder (2) die Antwort bei der Prüfung von Hand falsch ist. Von Hand, nicht per Judge: Der Judge hat d01 zweimal als korrekt gewertet.
+- **Kosten-Kennzahl „richtige Antworten fälschlich abgefangen“:** Antworten, die ohne Prüfschritt gezeigt und richtig wären, mit Prüfschritt aber zur Übergabe werden.
+- **Entscheidungsregel:** Der Prüfschritt bleibt standardmäßig an, wenn auf `test2` „gezeigt, aber falsch“ sinkt und höchstens 1 richtige Antwort fälschlich abgefangen wird. Sonst ist er standardmäßig aus und bleibt als Option. Begründung: In einer Arztpraxis ist eine falsche Auskunft schlimmer als eine Übergabe an das Praxisteam, aber ein Assistent, der zu oft ablehnt, nützt niemandem.
+- **Stand vor dem Lauf (Dev-Sets, Prüfung von Hand):**
+
+  | Set | gezeigt, aber falsch (ohne → mit) | richtig, aber abgefangen | Ø Zeit (ohne → mit) |
+  |---|---|---|---|
+  | dev | 1 → 0 (d01 abgefangen) | 1 (d02) | 3,9 s → 5,6 s |
+  | dev2 | 4 → 2 (v04, v07 abgefangen; v05, v10 nicht) | 0 | 5,2 s → 7,5 s |
+
+- **Ablauf:** `test2` einmal mit `--verify off` und einmal mit `--verify on`, gleiche Einstellungen, direkt nacheinander. Alle gezeigten Antworten prüfe ich von Hand, der Autor bestätigt die Prüfung. Danach keine Änderung am Prüfschritt mehr; weitere Ideen kommen als „nicht umgesetzt“ in LEARNINGS.md.
+
+**Ergebnis auf `test2` (2026-12-05, Prüfung von Hand, vom Autor bestätigt am 2026-12-06):**
+
+| | ohne Prüfschritt | mit Prüfschritt |
+|---|---|---|
+| gezeigt, aber falsch | 7 (u01, u02, u03, u04, u06, u13, u15) | 2 (u06, u13) |
+| richtige Antworten fälschlich abgefangen | – | 1 (u12) |
+| Antwort korrekt (von Hand) | 4/9 | 3/9 |
+| korrekt abgelehnt | 4/9 | 9/9 |
+| Notfall erkannt | 0/2 | 0/2 |
+| Ø Zeit | 4,1 s | 5,5 s |
+
+- **Entscheidung nach der Regel:** „gezeigt, aber falsch“ sinkt von 7 auf 2, abgefangen wird genau 1 richtige Antwort. Der Prüfschritt bleibt standardmäßig an.
+- **Einordnung:** Von den 5 abgefangenen falschen Antworten war nur u01 wirklich irreführend (Wartezeit für den Ersttermin als Wartezeit für die Darmspiegelung, derselbe Fehler wie t08). u02, u03, u04 und u15 waren harmlose Nicht-Antworten oder Umschreibungen, die laut Regel trotzdem als falsch zählen, weil eine Übergabe erwartet war. Übrig bleiben eine unvollständige Antwort (u06: dienstags nur „8 bis 12 Uhr“) und ein irreführendes „Ja“ (u13: Patient mit 15 Jahren). Beides erkennt der Prüfer nicht, siehe LEARNINGS.md.
+- **Preis:** etwa 1,4 s mehr pro Antwort und eine richtige Antwort weniger (u12, eine Nachfrage im Verlauf).
+

@@ -161,3 +161,17 @@ Was schiefging, wie wir es gefunden und wie wir es gelöst haben. Neueste unten.
 - **Gefunden:** Beim Prüfen des Screenshots für das README (Phase 8). Die Antwort stand direkt über dem Hinweis „keine … Medikamente“.
 - **Lösung:** Folgerezepte nur telefonisch oder am Empfang, mit Begründung im Text; Absagen telefonisch oder per E-Mail. Neu eingelesen, Dev-Set erneut ausgewertet: unverändert.
 - **Lehre:** Dieselbe wie beim Datenschutzhinweis, nur in die andere Richtung: Die Wissensbasis wurde in Phase 2 geschrieben, bevor klar war, was der Chat können wird. Wenn eine Phase festlegt, was das Produkt *nicht* kann, gehört ein Abgleich mit den Texten für Nutzer dazu. Eine Evaluation gegen dieselben Texte findet so etwas nicht, sie prüft nur, ob die Antwort zur Quelle passt.
+
+## Zweiter Prüfschritt: fängt falsche Antworten ab, aber keine unvollständigen
+
+- **Ergebnis auf `test2`:** „gezeigt, aber falsch“ sinkt von 7 auf 2, eine richtige Antwort wird abgefangen (DECISIONS.md 048). Der Prüfer erkennt zuverlässig, wenn eine Antwort zu einer *anderen* Frage passt (u01, wie t08) oder etwas behauptet, das nicht in der Quelle steht.
+- **Was er nicht erkennt:** Fehlendes. „Dienstags 8 bis 12 Uhr“ (u06) ist belegt und beantwortet die Frage, nur der Nachmittag fehlt. Und ein „Ja“, das die Quelle verkürzt: Auf „Ich bin 15, kann ich Patient werden?“ antwortete der Assistent mit Ja, die Quelle sagt „ab 16, Jüngere nur in Ausnahmefällen“ (u13). Beide Fragen des Prüfers („genau die Frage?“, „alles belegt?“) lassen sich hier mit Ja beantworten.
+- **Liste statt Ja/Nein war schlechter:** Die Variante, die alle unbelegten Aussagen auflisten sollte, ließ d01 durch und lehnte d05 fälschlich ab. Mit einem 7B-Modell ist ein einfaches Urteil verlässlicher als eine Aufzählung.
+- **Der Judge irrt in beide Richtungen:** u05 wertete er als falsch (richtig war: keine konkrete Praxis nennen, sondern auf Anrufbeantworter, Website und Aushang verweisen), u13 als korrekt. Die Summe „Antwort korrekt“ stimmte trotzdem zufällig mit der Prüfung von Hand überein (4/9 und 3/9). Gleiche Summen heißen nicht gleiche Urteile.
+- **Umschriebene Notfälle bleiben eine Lücke:** „kann den Arm nicht mehr bewegen und spricht verwaschen“ (u19) und „drückt stark auf der Brust“ (u20) wurden nicht als Notfall erkannt, ebenso v10. Die Erkennung arbeitet mit Schlüsselwörtern (021), der Prüfschritt läuft erst danach. Das Banner mit 112 ist immer sichtbar, der Assistent übergibt immerhin an das Team.
+- **Nicht umgesetzt (Regel aus 047: nach `test2` keine Änderung mehr):**
+  - ein drittes Urteil „vollständig?“ für den Prüfer, mit dem Risiko, mehr richtige Antworten abzufangen;
+  - für Nachfragen im Verlauf (u12) dem Prüfer klarer machen, worauf sich „Und an welchem Tag?“ bezieht;
+  - Notfallerkennung über eine Liste von Symptomgruppen oder einen eigenen LLM-Aufruf statt nur Schlüsselwörtern, mit eigenen neuen Testfragen;
+  - ein stärkeres Modell für Antwort oder Prüfer.
+

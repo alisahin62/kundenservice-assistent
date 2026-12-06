@@ -13,6 +13,10 @@ export interface CaseResult {
   hitRank: number | null;
   judge?: { korrekt: boolean; begruendung: string };
   ms: number;
+  /** Urteil des zweiten Prüfschritts, falls er lief (DECISIONS.md 048). */
+  verdict?: { begruendung: string; beantwortet_genau_die_frage: boolean; alle_aussagen_belegt: boolean } | null;
+  /** Rohantwort, die der Prüfschritt verworfen hat. */
+  rejectedAnswer?: string;
 }
 
 /** Platz der ersten erwarteten Quelle in der Trefferliste (1-basiert) oder null. */

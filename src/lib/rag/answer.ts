@@ -4,6 +4,7 @@ import type { ChatMessage, ChatProvider } from "@/lib/llm/chat";
 import type { EmbeddingProvider } from "@/lib/llm/embeddings";
 import { detectEmergency } from "./emergency";
 import { retrieve, type RetrievedChunk } from "./retrieve";
+import { verifyAnswer, type Verdict } from "./verify";
 
 export const MAX_HISTORY = 6;
 
@@ -117,6 +118,8 @@ export interface AnswerDeps {
   chat: ChatProvider;
   embedder: EmbeddingProvider;
   topK?: number;
+  /** Zweiter Prüfschritt (DECISIONS.md 048). Standard: an. Aus nur für den Vergleich in der Evaluation. */
+  verify?: boolean;
 }
 
 export interface AnswerResult {
@@ -125,6 +128,8 @@ export interface AnswerResult {
   retrieved: RetrievedChunk[];
   /** Für die Evaluation: Rohantwort des LLM (nicht bei Notfällen). */
   raw?: string;
+  /** Für die Evaluation: Urteil des Prüfschritts, falls er lief. Die abgelehnte Antwort steht in raw. */
+  verdict?: Verdict | null;
 }
 
 export async function answer(history: ChatMessage[], deps: AnswerDeps): Promise<AnswerResult> {
@@ -138,5 +143,13 @@ export async function answer(history: ChatMessage[], deps: AnswerDeps): Promise<
 
   const retrieved = await retrieve(buildRetrievalQuery(history), deps.embedder, deps.topK);
   const raw = await deps.chat.completeJson(buildMessages(history, retrieved), LLM_ANSWER_JSON_SCHEMA);
-  return { reply: parseLlmAnswer(raw, retrieved), retrieved, raw };
+  const reply = parseLlmAnswer(raw, retrieved);
+  if (reply.type !== "answer" || deps.verify === false) return { reply, retrieved, raw };
+
+  // Nur die zitierten Abschnitte: Die Antwort muss durch ihre eigenen Quellen belegt sein.
+  const cited = retrieved.filter((c) =>
+    reply.sources.some((s) => s.source === c.source && s.section === c.content.split("\n")[0]),
+  );
+  const { passed, verdict } = await verifyAnswer(history.slice(-MAX_HISTORY), reply.text, cited, deps.chat);
+  return { reply: passed ? reply : { type: "handover", text: HANDOVER_TEXT }, retrieved, raw, verdict };
 }

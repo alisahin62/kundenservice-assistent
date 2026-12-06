@@ -36,6 +36,8 @@ const { values: args } = parseArgs({
     "chunk-size": { type: "string" },
     // local: dasselbe lokale Modell wie der Chat (DECISIONS.md 025). mistral: braucht API-Zugang.
     judge: { type: "string", default: "local" },
+    // off: ohne den zweiten Prüfschritt, für den Vergleich (DECISIONS.md 048).
+    verify: { type: "string", default: "on" },
   },
 });
 
@@ -54,7 +56,8 @@ async function readKnowledge(): Promise<Map<string, string>> {
 
 async function main() {
   const set = args.set;
-  if (set !== "dev" && set !== "test") throw new Error("--set muss dev oder test sein.");
+  // dev2/test2: zweite Runde mit Fallen und Prompt Injection (DECISIONS.md 047).
+  if (!["dev", "test", "dev2", "test2"].includes(set)) throw new Error("--set muss dev, test, dev2 oder test2 sein.");
   const topK = args["top-k"] ? Number(args["top-k"]) : DEFAULT_TOP_K;
   const chunkSize = args["chunk-size"] ? Number(args["chunk-size"]) : undefined;
 
@@ -76,14 +79,16 @@ async function main() {
     }
   }
 
-  const config = { variant: args.variant, set, topK, chunkSize: chunkSize ?? DEFAULT_CHUNK_OPTIONS.maxChars, chat: chat.model, embedder: embedder.model, judge: judge.model };
+  if (args.verify !== "on" && args.verify !== "off") throw new Error("--verify muss on oder off sein.");
+  const verify = args.verify === "on";
+  const config = { variant: args.variant, set, topK, verify, chunkSize: chunkSize ?? DEFAULT_CHUNK_OPTIONS.maxChars, chat: chat.model, embedder: embedder.model, judge: judge.model };
   console.log(`Variante ${config.variant}: ${cases.length} Fragen (${set}), Top-k ${topK}, Chunks ${config.chunkSize}, Judge ${judge.model}`);
 
   const results: CaseResult[] = [];
   try {
     for (const c of cases) {
       const started = Date.now();
-      const { reply, retrieved } = await answer(toChatHistory(c), { chat, embedder, topK });
+      const { reply, retrieved, raw, verdict } = await answer(toChatHistory(c), { chat, embedder, topK, verify });
       const ms = Date.now() - started;
       const retrievedSources = retrieved.map((r) => r.source);
 
@@ -97,6 +102,11 @@ async function main() {
         hitRank: c.expected === "answer" ? hitRank(retrievedSources, c.sources) : null,
         ms,
       };
+      // Zur Analyse des Prüfschritts: sein Urteil und, wenn er abgelehnt hat, die verworfene Antwort.
+      if (verdict !== undefined) {
+        result.verdict = verdict;
+        if (reply.type === "handover") result.rejectedAnswer = raw;
+      }
       // Nur echte Antworten auf beantwortbare Fragen bewerten; alles andere entscheidet die Antwortart.
       if (c.expected === "answer" && reply.type === "answer") {
         const sourceText = (c.sources ?? []).map((s) => docs.get(s) ?? "").join("\n\n");

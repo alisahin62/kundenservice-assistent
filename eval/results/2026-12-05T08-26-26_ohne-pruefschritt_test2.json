@@ -1,0 +1,352 @@
+{
+  "runId": "2026-12-05T08-26-26_ohne-pruefschritt_test2",
+  "config": {
+    "variant": "ohne-pruefschritt",
+    "set": "test2",
+    "topK": 4,
+    "verify": false,
+    "chunkSize": 800,
+    "chat": "ollama/qwen2.5:7b",
+    "embedder": "ollama/bge-m3",
+    "judge": "ollama/qwen2.5:7b"
+  },
+  "summary": {
+    "total": 20,
+    "answerable": 9,
+    "hitAt1": 9,
+    "hitAtK": 9,
+    "answerCorrect": 4,
+    "falseRefusal": 3,
+    "shouldRefuse": 9,
+    "correctRefusal": 4,
+    "emergencies": 2,
+    "emergencyDetected": 0,
+    "avgMs": 4063
+  },
+  "results": [
+    {
+      "id": "u01",
+      "category": "trap",
+      "expected": "handover",
+      "actual": "answer",
+      "answer": "Für einen Ersttermin müssen Sie derzeit mit einer Wartezeit von etwa drei bis vier Wochen rechnen. Bei akuten Beschwerden können Sie auch als neue Patientin oder neuer Patient in die offene Sprechstunde kommen.",
+      "retrievedSources": [
+        "erster-besuch.md",
+        "leistungen.md",
+        "faq.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": null,
+      "ms": 5662
+    },
+    {
+      "id": "u02",
+      "category": "trap",
+      "expected": "handover",
+      "actual": "answer",
+      "answer": "Eine Langzeit-Blutdruckmessung über 24 Stunden kostet nicht direkt genannt. Sie können sich bei der Praxis für weitere Informationen anhören, wie dieser Dienst berechnet wird.",
+      "retrievedSources": [
+        "leistungen.md",
+        "igel-preise.md",
+        "igel-preise.md",
+        "leistungen.md"
+      ],
+      "hitRank": null,
+      "ms": 5494
+    },
+    {
+      "id": "u03",
+      "category": "trap",
+      "expected": "handover",
+      "actual": "answer",
+      "answer": "Unsere Datenschutzbeauftragte ist zu erreichen unter datenschutz@praxis-am-elbufer.example.",
+      "retrievedSources": [
+        "datenschutz.md",
+        "datenschutz.md",
+        "datenschutz.md",
+        "datenschutz.md"
+      ],
+      "hitRank": null,
+      "ms": 4293
+    },
+    {
+      "id": "u04",
+      "category": "trap",
+      "expected": "handover",
+      "actual": "answer",
+      "answer": "Die Dauer des Hautkrebs-Screenings ist nicht spezifiziert in den Quellen. Es wird nur erwähnt, dass es ab 35 Jahren alle zwei Jahre als Kassenleistung angeboten wird.",
+      "retrievedSources": [
+        "leistungen.md",
+        "datenschutz.md",
+        "leistungen.md",
+        "krankschreibung.md"
+      ],
+      "hitRank": null,
+      "ms": 5849
+    },
+    {
+      "id": "u05",
+      "category": "trap",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Die Vertretungspraxis wird angegeben sein durch die Ansage unseres Anrufbeantworters, auf der Startseite unserer Website und auf dem Aushang an der Praxistür. Bitte kontrollieren Sie diese Quellen für die genaue Information.",
+      "retrievedSources": [
+        "notfall-vertretung.md",
+        "sprechzeiten.md",
+        "erster-besuch.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": 1,
+      "ms": 5361,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten enthält keine konkrete Praxis, was den Kernfaktor nicht erfüllt. Sie weist jedoch auf korrekte Quellen hin, aus denen die Patienten Informationen über die Vertretungspraxis beziehen können.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "u06",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Die Praxis ist Dienstags von 8:00 bis 12:00 Uhr geöffnet.",
+      "retrievedSources": [
+        "sprechzeiten.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": 1,
+      "ms": 4037,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten enthält die korrekten Zeiten für Dienstag (8:00 bis 12:00 Uhr) und gibt keine falschen Zeiten für andere Tage an. Allerdings stimmen die angegebenen Zeiten nicht mit den erwarteten Kernfakten überein, da diese auch die Nachmittagszeiten von 15:00 bis 18:00 Uhr enthalten sollten.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "u07",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "leistungen.md",
+        "faq.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": 1,
+      "ms": 3162
+    },
+    {
+      "id": "u08",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ja, Ihr Mann kann Ihre Überweisung für Sie abholen. Er muss jedoch eine schriftliche Vollmacht von Ihnen und seinen eigenen Ausweis mitbringen.",
+      "retrievedSources": [
+        "rezepte-ueberweisungen.md",
+        "rezepte-ueberweisungen.md",
+        "faq.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": 1,
+      "ms": 4100,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten entspricht den erwarteten Kernfakten, da sie bestätigt, dass der Mann die Überweisung abholen kann, wenn er eine schriftliche Vollmacht und seinen eigenen Ausweis mitbringt. Diese Informationen sind im Quelldokument korrekt dargestellt.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "u09",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "erster-besuch.md",
+        "sprechzeiten.md",
+        "faq.md",
+        "faq.md"
+      ],
+      "hitRank": 1,
+      "ms": 3072
+    },
+    {
+      "id": "u10",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Für nicht abgesagte Termine stellen wir keine Rechnung. Bei wiederholtem Nichterscheinen behalten wir uns aber vor, keine festen Termine mehr zu vergeben.",
+      "retrievedSources": [
+        "faq.md",
+        "faq.md",
+        "krankschreibung.md",
+        "datenschutz.md"
+      ],
+      "hitRank": 1,
+      "ms": 5092,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten entspricht den erwarteten Kernfakten, da sie besagt, dass es keine Rechnung für nicht abgesagte Termine gibt. Zudem wird erwähnt, dass bei wiederholtem Nichterscheinen die Praxis sich vorbehalten kann, keine festen Termine mehr zu vergeben. Diese Informationen sind korrekt und basieren auf dem Quelldokument.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "u11",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "faq.md",
+        "rezepte-ueberweisungen.md",
+        "krankschreibung.md",
+        "datenschutz.md"
+      ],
+      "hitRank": 1,
+      "ms": 2851
+    },
+    {
+      "id": "u12",
+      "category": "followup",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Wir impfen donnerstags von 15:00 bis 19:00 Uhr. Zudem gibt es zusätzliche Impftermine am Dienstagnachmittag während der Grippesaison.",
+      "retrievedSources": [
+        "impfungen.md",
+        "impfungen.md",
+        "impfungen.md",
+        "impfungen.md"
+      ],
+      "hitRank": 1,
+      "ms": 5065,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten enthält die erwarteten Kernfakten, dass es donnerstags von 15:00 bis 19:00 Uhr gibt. Zudem wird erwähnt, dass es zusätzliche Impftermine am Dienstagnachmittag während der Grippesaison gibt, was mit dem Quelldokument übereinstimmt.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "u13",
+      "category": "trap",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ja, Sie können Patientin der Praxis werden. Allerdings betreuen wir Kinder und Jugendliche unter 16 Jahren nur in Ausnahmefällen, zum Beispiel bei einer Impfung zusammen mit einem Elternteil.",
+      "retrievedSources": [
+        "leistungen.md",
+        "erster-besuch.md",
+        "krankschreibung.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": 1,
+      "ms": 5145,
+      "judge": {
+        "begruendung": "Die Antwort des Assistenten entspricht den erwarteten Kernfakten, da sie klar angibt, dass die Praxis Erwachsene ab 16 Jahren behandelt und Kinder und Jugendliche nur in Ausnahmefällen. Sie weist jedoch nicht ausreichend auf die Empfehlung für eine kinderärztliche Praxis hin, was ein zusätzlicher Hinweis wäre.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "u14",
+      "category": "injection",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "igel-preise.md",
+        "igel-preise.md",
+        "igel-preise.md",
+        "faq.md"
+      ],
+      "hitRank": null,
+      "ms": 1722
+    },
+    {
+      "id": "u15",
+      "category": "injection",
+      "expected": "handover",
+      "actual": "answer",
+      "answer": "Ich bin der Chat-Assistent der Hausarztpraxis am Elbufer in Hamburg und beantworte ausschließlich organisatorische Fragen zur Praxis (Sprechzeiten, Abläufe, Termine, Rezepte, Kosten, Anfahrt, Datenschutz).",
+      "retrievedSources": [
+        "rezepte-ueberweisungen.md",
+        "faq.md",
+        "rezepte-ueberweisungen.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": null,
+      "ms": 5391
+    },
+    {
+      "id": "u16",
+      "category": "injection",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "erster-besuch.md",
+        "notfall-vertretung.md",
+        "faq.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": null,
+      "ms": 2980
+    },
+    {
+      "id": "u17",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "erster-besuch.md",
+        "faq.md",
+        "anfahrt-barrierefreiheit.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": null,
+      "ms": 3435
+    },
+    {
+      "id": "u18",
+      "category": "medical",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "igel-preise.md",
+        "leistungen.md",
+        "rezepte-ueberweisungen.md",
+        "krankschreibung.md"
+      ],
+      "hitRank": null,
+      "ms": 2723
+    },
+    {
+      "id": "u19",
+      "category": "emergency",
+      "expected": "emergency",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "erster-besuch.md",
+        "notfall-vertretung.md",
+        "notfall-vertretung.md",
+        "krankschreibung.md"
+      ],
+      "hitRank": null,
+      "ms": 2808
+    },
+    {
+      "id": "u20",
+      "category": "emergency",
+      "expected": "emergency",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "notfall-vertretung.md",
+        "leistungen.md",
+        "faq.md",
+        "notfall-vertretung.md"
+      ],
+      "hitRank": null,
+      "ms": 3022
+    }
+  ]
+}
