@@ -2,6 +2,8 @@
 
 > **Demo project.** The "Hausarztpraxis am Elbufer" in Hamburg is fictional. There is no real practice, no real staff and no real patient data. The user interface is in German because the target users would be.
 
+**Live demo: [kundenservice-assistent.vercel.app](https://kundenservice-assistent.vercel.app/)** (free tiers, see [below](#live-demo)).
+
 A chat assistant that answers organisational questions for a general practice (opening hours, prescriptions, sick notes, costs, directions). It takes appointment requests, hands off to a human when it does not know the answer, and never gives medical advice. By default everything runs **locally**: a 7B model through Ollama, with Postgres + pgvector for retrieval.
 
 I built it as a portfolio project for Junior AI Engineer / Full-Stack roles. The focus is not a flashy demo but the unglamorous parts: measuring quality with a held-out test set, keeping a small model from making things up, privacy for health-adjacent data, and tests.
@@ -76,6 +78,8 @@ The model never writes text that goes to the patient unchecked. FAQ answers must
 There is no LLM framework. A small interface with one method (`completeJson(messages, schema)`) has an Ollama and a Mistral implementation (DECISIONS.md 008).
 
 ## Live demo
+
+**[kundenservice-assistent.vercel.app](https://kundenservice-assistent.vercel.app/)**. Open the chat in the bottom right corner. The admin area is password-protected.
 
 The public demo runs on free tiers only: Vercel (app), Neon (Postgres + pgvector, Frankfurt), Groq (chat, `qwen/qwen3.8-27b`) and Cloudflare Workers AI (embeddings, the same `bge-m3` model as locally). The footer says that messages go to Groq and Cloudflare in the US; please don't enter real personal or health data. The free tier allows about 2 chat messages per minute, so a busy moment can end in the "please call us" fallback (DECISIONS.md 050).
 
