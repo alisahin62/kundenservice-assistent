@@ -191,3 +191,9 @@ Was schiefging, wie wir es gefunden und wie wir es gelöst haben. Neueste unten.
 - **Die eigentliche Grenze sind Tokens pro Minute:** 8.000 pro Minute klingt viel, aber jede Chatnachricht schickt Prompt plus vier Abschnitte an bis zu drei Aufrufe. Gefunden über die Header `x-ratelimit-*` einer kleinen Testanfrage, nachdem die erste Evaluation sofort mit HTTP 429 abbrach.
 - **Ein größerer Judge ist strenger:** Mit dem Groq-Modell als Judge sinkt „Antwort korrekt“ teils, obwohl die Antworten besser sind. Der große Judge bemängelt fehlende Details („rollstuhlgerecht“ beim Aufzug), die qwen2.5:7b als Judge nie bemerkt hat. Zahlen mit verschiedenen Judges sind nicht vergleichbar, nur die Prüfung von Hand.
 - **Was das größere Modell löst:** Auf `dev` keine fälschlich abgelehnte Frage mehr (lokal 4/12) und d01 richtig („mittwochs 8 bis 12 Uhr, nachmittags geschlossen“). Die Schwächen aus Phase 3 und 4 lagen also vor allem an der Modellgröße, nicht am Prompt.
+
+## Wissenslücken gruppieren: kurze Fragen sind sich alle ähnlich
+
+- **Beobachtung:** Mit bge-m3 liegen kurze deutsche Fragen fast alle über 0,5 Kosinus-Ähnlichkeit zueinander, egal worum es geht. „Gibt es …?“ trägt viel zum Vektor bei. Bei 0,5 landete alles in einer einzigen Gruppe.
+- **Einfache Zuordnung reicht nicht:** Jede Frage der ähnlichsten Gruppe zuordnen (Vergleich mit der Gruppenmitte) erreichte höchstens F1 0,68, und das Ergebnis hing von der Reihenfolge ab. Average Linkage, also immer die zwei Gruppen mit der höchsten mittleren Ähnlichkeit zusammenlegen, erreichte 0,80 und ist reihenfolgeunabhängig.
+- **Lehre:** Auch für eine Admin-Funktion lohnt sich eine kleine Messung mit Labels. Die Schwelle hätte ich sonst bei 0,7 geraten, dort liegt der Recall bei 0,47: Jedes zweite Paar eines Themas wäre getrennt worden.

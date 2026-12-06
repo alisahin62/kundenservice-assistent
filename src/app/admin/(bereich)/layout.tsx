@@ -8,6 +8,8 @@ export const metadata: Metadata = { title: "Admin – Hausarztpraxis am Elbufer 
 const LINKS = [
   { href: "/admin", label: "Anfragen" },
   { href: "/admin/chats", label: "Chats" },
+  { href: "/admin/rueckmeldungen", label: "Rückmeldungen" },
+  { href: "/admin/wissensluecken", label: "Wissenslücken" },
   { href: "/admin/dokumente", label: "Dokumente" },
 ] as const;
 

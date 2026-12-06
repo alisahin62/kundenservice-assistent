@@ -92,6 +92,10 @@ export const chatMessages = pgTable(
     mode: text("mode", { enum: ["faq", "appointment"] }).notNull(),
     /** Nur bei Antworten mit Quellen: die zitierten Abschnitte. */
     sources: jsonb("sources").$type<string[]>(),
+    /** Nur bei Übergaben: keine_antwort (Modell fand nichts) oder pruefung (Prüfschritt hat abgefangen), DECISIONS.md 051. */
+    handoverReason: text("handover_reason", { enum: ["keine_antwort", "pruefung"] }),
+    /** Bewertung des Patienten zu dieser Antwort (DECISIONS.md 051). Wird mit dem Chat gelöscht. */
+    feedback: text("feedback", { enum: ["up", "down"] }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("chat_messages_session_idx").on(t.sessionId)],

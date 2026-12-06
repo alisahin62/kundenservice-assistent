@@ -7,25 +7,30 @@ export interface Exchange {
   mode: "faq" | "appointment";
   userText: string;
   reply: { type: string; text: string; sources?: { section: string }[] };
+  handoverReason?: "keine_antwort" | "pruefung";
 }
 
-export async function saveExchange({ sessionId, mode, userText, reply }: Exchange): Promise<void> {
+/** Gibt die ID der gespeicherten Antwort zurück: Darauf bezieht sich das Feedback (DECISIONS.md 051). */
+export async function saveExchange({ sessionId, mode, userText, reply, handoverReason }: Exchange): Promise<number> {
   const db = getDb();
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await tx
       .insert(chatSessions)
       .values({ id: sessionId })
       .onConflictDoUpdate({ target: chatSessions.id, set: { lastMessageAt: new Date() } });
-    await tx.insert(chatMessages).values([
-      { sessionId, mode, role: "user", content: userText },
-      {
+    await tx.insert(chatMessages).values({ sessionId, mode, role: "user", content: userText });
+    const [saved] = await tx
+      .insert(chatMessages)
+      .values({
         sessionId,
         mode,
         role: "assistant",
         content: reply.text,
         replyType: reply.type,
         sources: reply.sources?.map((s) => s.section) ?? null,
-      },
-    ]);
+        handoverReason: handoverReason ?? null,
+      })
+      .returning({ id: chatMessages.id });
+    return saved.id;
   });
 }

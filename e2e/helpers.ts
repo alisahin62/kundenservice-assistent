@@ -4,7 +4,10 @@ import type { ChatReply } from "@/lib/rag/answer";
 import { ADMIN_PASSWORD } from "./env";
 
 /** Ersetzt die Antwort von /api/chat im Browser. Die Typen halten die Attrappe nah an der echten API. */
-export async function mockChat(page: Page, reply: (ChatReply & { offerAppointment?: boolean }) | AppointmentReply) {
+export async function mockChat(
+  page: Page,
+  reply: (ChatReply & { offerAppointment?: boolean; messageId?: number }) | AppointmentReply,
+) {
   await page.route("**/api/chat", (route) => route.fulfill({ json: reply }));
 }
 

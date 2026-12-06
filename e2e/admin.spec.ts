@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectAdminHome, loginAsAdmin } from "./helpers";
 
 test("Admin-Seiten leiten ohne Anmeldung zum Login um", async ({ page }) => {
-  for (const path of ["/admin", "/admin/chats", "/admin/dokumente"]) {
+  for (const path of ["/admin", "/admin/chats", "/admin/dokumente", "/admin/rueckmeldungen", "/admin/wissensluecken"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/login$/);
   }

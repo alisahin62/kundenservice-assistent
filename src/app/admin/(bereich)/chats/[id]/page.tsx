@@ -52,7 +52,10 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
         >
           <p className="mb-1 text-xs text-slate-500">
             {m.role === "user" ? "Patient" : `Assistent · ${REPLY_LABELS[m.replyType ?? ""] ?? m.replyType}`}
-            {m.mode === "appointment" && " · Terminmodus"} · {formatDate(m.createdAt)}
+            {m.mode === "appointment" && " · Terminmodus"}
+            {m.handoverReason === "pruefung" && " · vom Prüfschritt abgefangen"}
+            {m.feedback === "up" && " · 👍"}
+            {m.feedback === "down" && " · 👎"} · {formatDate(m.createdAt)}
           </p>
           <p className="whitespace-pre-wrap">{m.content}</p>
           {m.sources && m.sources.length > 0 && (

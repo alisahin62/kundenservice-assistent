@@ -8,11 +8,12 @@ import type { ChatReply } from "@/lib/rag/answer";
 
 /** Feste Texte des Widgets selbst, z. B. beim Start oder Abbruch des Terminmodus. */
 type InfoReply = { type: "info"; text: string };
-type AssistantReply = (ChatReply & { offerAppointment?: boolean }) | AppointmentReply | InfoReply;
+type AssistantReply = (ChatReply & { offerAppointment?: boolean; messageId?: number }) | AppointmentReply | InfoReply;
 
 type Entry =
   | { role: "user"; text: string }
-  | { role: "assistant"; reply: AssistantReply }
+  // sessionId: für 👍/👎 nötig, hier gemerkt, weil Refs beim Rendern nicht gelesen werden dürfen.
+  | { role: "assistant"; reply: AssistantReply; sessionId?: string }
   | { role: "error"; text: string };
 
 type Mode = "faq" | "appointment";
@@ -110,7 +111,7 @@ export function ChatWidget() {
       const json = await res.json();
       setEntries((prev) => [
         ...prev,
-        res.ok ? { role: "assistant", reply: json as AssistantReply } : { role: "error", text: json.error ?? "Fehler." },
+        res.ok ? { role: "assistant", reply: json as AssistantReply, sessionId: sessionId.current ?? undefined } : { role: "error", text: json.error ?? "Fehler." },
       ]);
     } catch {
       setEntries((prev) => [...prev, { role: "error", text: "Keine Verbindung. Bitte versuchen Sie es erneut." }]);
@@ -274,7 +275,7 @@ function Message({ entry, active, mode, onHandover, onStartAppointment, onConfir
     return <p className="mr-8 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">{entry.text}</p>;
   }
 
-  const { reply } = entry;
+  const { reply, sessionId } = entry;
   if (reply.type === "emergency") {
     return (
       <p role="alert" className="mr-8 rounded-lg border border-red-300 bg-red-50 px-3 py-2 font-medium text-red-900">
@@ -340,6 +341,53 @@ function Message({ entry, active, mode, onHandover, onStartAppointment, onConfir
           </ul>
         </div>
       )}
+      {reply.type === "answer" && reply.messageId && sessionId && (
+        <FeedbackButtons messageId={reply.messageId} sessionId={sessionId} />
+      )}
+    </div>
+  );
+}
+
+/** 👍/👎 unter einer Antwort (DECISIONS.md 051). Nach dem Klick nur noch ein Dank. */
+function FeedbackButtons({ messageId, sessionId }: { messageId: number; sessionId: string }) {
+  const [state, setState] = useState<"open" | "sending" | "done" | "error">("open");
+
+  async function rate(rating: "up" | "down") {
+    setState("sending");
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, messageId, rating }),
+      });
+      setState(res.ok ? "done" : "error");
+    } catch {
+      setState("error");
+    }
+  }
+
+  if (state === "done") return <p className="mt-2 text-xs text-slate-500">Danke für Ihre Rückmeldung.</p>;
+  return (
+    <div className="mt-2 flex items-center gap-1 text-xs text-slate-500">
+      <span>{state === "error" ? "Rückmeldung nicht gespeichert." : "War die Antwort hilfreich?"}</span>
+      <button
+        type="button"
+        onClick={() => rate("up")}
+        disabled={state === "sending"}
+        aria-label="Antwort war hilfreich"
+        className="rounded px-1.5 py-0.5 hover:bg-brand-100 disabled:opacity-40"
+      >
+        👍
+      </button>
+      <button
+        type="button"
+        onClick={() => rate("down")}
+        disabled={state === "sending"}
+        aria-label="Antwort war nicht hilfreich"
+        className="rounded px-1.5 py-0.5 hover:bg-brand-100 disabled:opacity-40"
+      >
+        👎
+      </button>
     </div>
   );
 }

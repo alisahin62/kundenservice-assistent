@@ -21,6 +21,8 @@ I built it as a portfolio project for Junior AI Engineer / Full-Stack roles. The
 - **Appointment requests.** The LLM only fills in a draft (name, contact, new/existing patient, insurance, reason category, preferred time). The server checks every field against what the patient actually wrote, asks follow-up questions with fixed texts, and saves the request only after the patient confirms it.
 - **Contact form** as the handover to a human.
 - **Admin area** (password login) showing appointment and contact requests and chat transcripts, plus Markdown document upload with re-indexing.
+- **Feedback loop.** Patients can rate answers with 👍/👎. The admin sees every 👎 answer with its question and sources and can copy it as a draft test case for the evaluation set.
+- **Knowledge-gap report.** Questions the assistant could not answer are grouped by topic ("6× parking"), so the practice sees which document to add next. Questions caught by the answer check are marked, because those point to a model error rather than missing information.
 - **Privacy by default.** Chats and requests are deleted automatically after 7 days. Logs contain metadata only, never message text. The footer states honestly where the chat is processed (local or cloud).
 - **Provider switch.** `LLM_PROVIDER=ollama` (default, local), `mistral` (cloud, EU) or `groq` (the public demo).
 
@@ -150,8 +152,8 @@ All settings are in [`.env.example`](.env.example).
 
 | Command | What it covers |
 |---|---|
-| `npm test` | 143 unit tests (Vitest): chunking, emergency detection, answer check, answer validation, appointment grounding, session tokens, upload checks, retention, log redaction, eval metrics |
-| `npm run test:e2e` | 10 end-to-end tests (Playwright) against the production build and a separate database `praxis_e2e` |
+| `npm test` | 153 unit tests (Vitest): chunking, emergency detection, answer check, answer validation, appointment grounding, session tokens, upload checks, retention, log redaction, eval metrics, feedback, gap grouping |
+| `npm run test:e2e` | 13 end-to-end tests (Playwright) against the production build and a separate database `praxis_e2e` |
 | `npm run lint` / `npm run typecheck` | ESLint, TypeScript |
 
 The E2E tests start the real standalone server against a real database. Ollama is deliberately pointed at an unreachable address. Emergency replies, the error path, the contact form, saving an appointment and the whole admin login flow run for real. Only the LLM's reply in `/api/chat` is replaced in the browser (`page.route`) where a test needs a specific answer. So CI needs no model and the tests are deterministic, and there is no test-only code path in the app.
@@ -223,6 +225,10 @@ The keyword list missed every paraphrased emergency in the second test set. Addi
 
 Both false alarms come from the keyword list, not from the model: it fires on "had a heart attack two years ago" and "fainted briefly last week, I'm fine now". The one missed emergency ("I just keeled over and was out for a moment, I still feel strange") was flagged as borderline before the run; the model's own reasoning names serious causes and still says "no emergency". Without the LLM stage, one emergency in the dev set ("I'm gasping for air and my lips are turning blue") even got a normal answer from the documents. Both numbers here depend only on the reply type, not on the judge.
 
+### Knowledge-gap grouping
+
+The gap report groups unanswered questions by embedding similarity. The threshold was measured on 44 typical unanswerable questions in 10 topics plus 4 single medical questions (`npm run eval:gaps`, [`eval/GAP_RESULTS.md`](eval/GAP_RESULTS.md)). A simple nearest-group assignment reached at most F1 0.68 and depended on the order of questions; average-linkage clustering reaches 0.80 precision and 0.80 recall at 0.62–0.64 and is order-independent. The only real mistake: "online booking" and "video consultation" end up in one group. Short German questions are all fairly similar to each other with bge-m3, so a guessed threshold of 0.7 would have split every second same-topic pair (DECISIONS.md 051).
+
 ### Appointment extraction
 
 11 scripted conversations (complete, partial, follow-up answers, a change after the summary, symptoms and medication in the message). **Invented** counts fields the model filled although the patient never said them.
@@ -246,6 +252,7 @@ This is a demo, not a legal assessment. The design still treats the data as if i
 - **Local by default.** With `ollama`, no chat text leaves the server. With `mistral`, the footer says so, and the server logs a warning at startup.
 - **Data minimisation.** The appointment request has no free-text "symptoms" field. The reason is one of a few fixed categories, and the preferred-time field only accepts text that contains a time word, so symptoms cannot end up there. The widget and the contact form ask users not to enter health data.
 - **Retention.** Chats, contact requests and appointment requests are deleted after `RETENTION_DAYS` (default 7), at startup and then hourly. This was tested with back-dated rows. `npm run cleanup` runs it by hand.
+- **Feedback.** Ratings are a single 👍/👎 stored on the answer itself, with no free-text field, so they are deleted with the chat. The knowledge-gap report embeds questions only when the page is opened and stores no vectors of patient text.
 - **Logs** contain only metadata (reply type, duration, error class or code). Error messages are not logged, because the database driver puts submitted values into them.
 - **Admin** uses an HMAC-signed, `httpOnly`, `SameSite=Strict` cookie with an 8-hour lifetime and a constant-time password comparison, and is checked in every admin page and Server Action itself (a small data access layer instead of middleware).
 
@@ -255,7 +262,7 @@ I built this project with **Claude Code** (Anthropic's coding agent) over 8 phas
 
 The way of working that made this useful rather than just fast:
 
-- **Options first, code second.** For each phase Claude Code proposed the architecture with options and trade-offs, and nothing was built before I agreed. All 50 decisions are in [`DECISIONS.md`](DECISIONS.md) (context, options, decision, reasoning).
+- **Options first, code second.** For each phase Claude Code proposed the architecture with options and trade-offs, and nothing was built before I agreed. All 51 decisions are in [`DECISIONS.md`](DECISIONS.md) (context, options, decision, reasoning).
 - **Measure before tuning.** The evaluation came before the prompt work. Tuning a prompt by feel went in circles early on: every change fixed one case and broke another. A small experiment (2 prompt formats × 2 field orders on 10 questions) settled it in one step.
 - **Click through it in the browser.** Several real bugs were invisible to the unit tests, because those use a fake model. Two examples: the model filled missing appointment fields with plausible defaults ("new patient", "statutory insurance"), and an optional field led to an endless follow-up loop.
 - **Write down what went wrong.** [`LEARNINGS.md`](LEARNINGS.md) has every non-obvious problem with its cause and fix.

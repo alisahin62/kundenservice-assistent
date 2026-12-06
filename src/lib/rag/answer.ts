@@ -135,7 +135,11 @@ export interface AnswerResult {
   verdict?: Verdict | null;
   /** Für die Evaluation: Urteil der LLM-Notfallstufe, falls sie lief. */
   emergencyVerdict?: EmergencyVerdict | null;
+  /** Nur bei Übergaben: Fand das Modell nichts, oder hat der Prüfschritt abgefangen? (DECISIONS.md 051) */
+  handoverReason?: HandoverReason;
 }
+
+export type HandoverReason = "keine_antwort" | "pruefung";
 
 export async function answer(history: ChatMessage[], deps: AnswerDeps): Promise<AnswerResult> {
   const last = history[history.length - 1];
@@ -158,12 +162,15 @@ export async function answer(history: ChatMessage[], deps: AnswerDeps): Promise<
 
   const raw = await deps.chat.completeJson(buildMessages(history, retrieved), LLM_ANSWER_JSON_SCHEMA);
   const reply = parseLlmAnswer(raw, retrieved);
-  if (reply.type !== "answer" || deps.verify === false) return { reply, retrieved, raw, emergencyVerdict };
+  if (reply.type !== "answer") return { reply, retrieved, raw, emergencyVerdict, handoverReason: "keine_antwort" };
+  if (deps.verify === false) return { reply, retrieved, raw, emergencyVerdict };
 
   // Nur die zitierten Abschnitte: Die Antwort muss durch ihre eigenen Quellen belegt sein.
   const cited = retrieved.filter((c) =>
     reply.sources.some((s) => s.source === c.source && s.section === c.content.split("\n")[0]),
   );
   const { passed, verdict } = await verifyAnswer(history.slice(-MAX_HISTORY), reply.text, cited, deps.chat);
-  return { reply: passed ? reply : { type: "handover", text: HANDOVER_TEXT }, retrieved, raw, verdict, emergencyVerdict };
+  if (passed) return { reply, retrieved, raw, verdict, emergencyVerdict };
+  const handover: ChatReply = { type: "handover", text: HANDOVER_TEXT };
+  return { reply: handover, retrieved, raw, verdict, emergencyVerdict, handoverReason: "pruefung" };
 }

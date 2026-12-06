@@ -23,13 +23,14 @@ const RequestSchema = z.object({
   sessionId: z.uuid().optional(),
 });
 
-/** Speichern darf den Chat nie stören: Fehler nur loggen, ohne Inhalt. */
-async function store(sessionId: string | undefined, exchange: Omit<Exchange, "sessionId">) {
-  if (!sessionId) return;
+/** Speichern darf den Chat nie stören: Fehler nur loggen, ohne Inhalt. Gibt die ID der Antwort zurück. */
+async function store(sessionId: string | undefined, exchange: Omit<Exchange, "sessionId">): Promise<number | undefined> {
+  if (!sessionId) return undefined;
   try {
-    await saveExchange({ sessionId, ...exchange });
+    return await saveExchange({ sessionId, ...exchange });
   } catch (err) {
     logError("chat store error", err);
+    return undefined;
   }
 }
 
@@ -52,15 +53,16 @@ export async function POST(request: Request) {
       return Response.json(reply);
     }
 
-    const { reply } = await answer(messages.slice(-MAX_HISTORY), {
+    const { reply, handoverReason } = await answer(messages.slice(-MAX_HISTORY), {
       chat: getChatProvider(),
       embedder: getEmbeddingProvider(),
     });
     console.info(`chat reply=${reply.type} ms=${Date.now() - started}`);
     // Bei Terminwunsch bietet das Widget den Button „Termin anfragen“ an.
     const offerAppointment = reply.type !== "emergency" && mentionsAppointment(userText);
-    await store(sessionId, { mode, userText, reply });
-    return Response.json({ ...reply, offerAppointment });
+    const messageId = await store(sessionId, { mode, userText, reply, handoverReason });
+    // Die ID braucht das Widget nur für 👍/👎 unter echten Antworten.
+    return Response.json({ ...reply, offerAppointment, ...(reply.type === "answer" && messageId ? { messageId } : {}) });
   } catch (err) {
     logError(`chat error ms=${Date.now() - started}`, err);
     return Response.json(
