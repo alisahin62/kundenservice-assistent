@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   try {
     const deleted = await deleteExpired();
     console.info(
-      `retention days=${retentionDays()} deleted chats=${deleted.chats} contacts=${deleted.contacts} appointments=${deleted.appointments}`,
+      `retention days=${retentionDays()} deleted chats=${deleted.chats} contacts=${deleted.contacts} appointments=${deleted.appointments} rate_limits=${deleted.rateLimits}`,
     );
     return Response.json({ status: "ok", ...deleted });
   } catch (err) {

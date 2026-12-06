@@ -7,7 +7,7 @@ import { deleteExpired, retentionDays } from "@/lib/retention";
 deleteExpired()
   .then((d) =>
     console.log(
-      `Frist ${retentionDays()} Tage. Gelöscht: ${d.chats} Chats, ${d.contacts} Kontaktanfragen, ${d.appointments} Terminanfragen.`,
+      `Frist ${retentionDays()} Tage. Gelöscht: ${d.chats} Chats, ${d.contacts} Kontaktanfragen, ${d.appointments} Terminanfragen, ${d.rateLimits} Zähler der Anfragegrenze.`,
     ),
   )
   .catch((err) => {

@@ -43,6 +43,13 @@
       "when": 1796556248393,
       "tag": "0005_feedback_handover_reason",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796557373939,
+      "tag": "0006_rate_limits",
+      "breakpoints": true
     }
   ]
 }

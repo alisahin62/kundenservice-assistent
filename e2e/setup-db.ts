@@ -20,7 +20,7 @@ async function setupDb() {
   const sql = postgres(E2E_DATABASE_URL, { max: 1, onnotice: () => {} });
   await migrate(drizzle(sql), { migrationsFolder: "./drizzle" });
   // Jeder Lauf beginnt leer. Die Wissensbasis bleibt leer, die Tests brauchen sie nicht.
-  await sql`truncate chat_messages, chat_sessions, appointment_requests, contact_requests, chunks, documents`;
+  await sql`truncate chat_messages, chat_sessions, appointment_requests, contact_requests, chunks, documents, rate_limits`;
   await sql.end();
 }
 

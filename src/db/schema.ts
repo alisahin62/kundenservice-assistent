@@ -3,6 +3,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -99,4 +100,18 @@ export const chatMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("chat_messages_session_idx").on(t.sessionId)],
+);
+
+/**
+ * Zähler für die Grenze pro IP-Adresse (DECISIONS.md 052). key ist ein HMAC der IP, nie die IP selbst.
+ * Ein Eintrag pro Adresse und Stunde. Der Aufräumjob löscht Einträge nach einem Tag.
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
 );

@@ -1,7 +1,7 @@
 // Löschen nach Ablauf der Aufbewahrungsfrist (DECISIONS.md 039, 040).
 import { lt } from "drizzle-orm";
 import { getDb } from "@/db";
-import { appointmentRequests, chatSessions, contactRequests } from "@/db/schema";
+import { appointmentRequests, chatSessions, contactRequests, rateLimits } from "@/db/schema";
 import { logError, SafeError } from "@/lib/log";
 
 export const DEFAULT_RETENTION_DAYS = 7;
@@ -27,6 +27,7 @@ export interface DeletedCounts {
   chats: number;
   contacts: number;
   appointments: number;
+  rateLimits: number;
 }
 
 /** Löscht alles, was älter als die Frist ist. Chat-Nachrichten verschwinden mit ihrem Chat. */
@@ -46,7 +47,17 @@ export async function deleteExpired(now = new Date()): Promise<DeletedCounts> {
       .delete(appointmentRequests)
       .where(lt(appointmentRequests.createdAt, cutoff))
       .returning({ id: appointmentRequests.id });
-    return { chats: chats.length, contacts: contacts.length, appointments: appointments.length };
+    // Zähler der Grenze pro IP braucht es nach einer Stunde nicht mehr; ein Tag ist großzügig (052).
+    const limits = await tx
+      .delete(rateLimits)
+      .where(lt(rateLimits.windowStart, cutoffDate(1, now)))
+      .returning({ key: rateLimits.key });
+    return {
+      chats: chats.length,
+      contacts: contacts.length,
+      appointments: appointments.length,
+      rateLimits: limits.length,
+    };
   });
 }
 
@@ -59,7 +70,7 @@ export function startRetentionSchedule(): void {
     try {
       const deleted = await deleteExpired();
       console.info(
-        `retention days=${retentionDays()} deleted chats=${deleted.chats} contacts=${deleted.contacts} appointments=${deleted.appointments}`,
+        `retention days=${retentionDays()} deleted chats=${deleted.chats} contacts=${deleted.contacts} appointments=${deleted.appointments} rate_limits=${deleted.rateLimits}`,
       );
     } catch (err) {
       logError("retention error", err);

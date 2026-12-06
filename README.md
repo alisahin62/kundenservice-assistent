@@ -144,6 +144,8 @@ All settings are in [`.env.example`](.env.example).
 | `MISTRAL_API_KEY` | – | Only for `LLM_PROVIDER=mistral` |
 | `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | – | Only for `LLM_PROVIDER=groq` (chat model `qwen/qwen3.8-27b`, embeddings `@cf/baai/bge-m3`) |
 | `CRON_SECRET` | – | Only on Vercel: protects the daily cleanup route |
+| `RATE_LIMIT_SECRET` | – | Key for hashing IP addresses in the per-IP limit. Without it the limit is off |
+| `RATE_LIMIT_PER_HOUR` | `20` | Chat questions per hour and IP address, `0` = off |
 | `ADMIN_PASSWORD` | – | Admin login. An empty value disables login. |
 | `SESSION_SECRET` | – | HMAC key for the admin cookie, at least 32 characters |
 | `RETENTION_DAYS` | `7` | Days until chats and requests are deleted (1–90) |
@@ -152,8 +154,8 @@ All settings are in [`.env.example`](.env.example).
 
 | Command | What it covers |
 |---|---|
-| `npm test` | 153 unit tests (Vitest): chunking, emergency detection, answer check, answer validation, appointment grounding, session tokens, upload checks, retention, log redaction, eval metrics, feedback, gap grouping |
-| `npm run test:e2e` | 13 end-to-end tests (Playwright) against the production build and a separate database `praxis_e2e` |
+| `npm test` | 162 unit tests (Vitest): chunking, emergency detection, answer check, answer validation, appointment grounding, session tokens, upload checks, retention, log redaction, eval metrics, feedback, gap grouping, rate limit |
+| `npm run test:e2e` | 14 end-to-end tests (Playwright) against the production build and a separate database `praxis_e2e` |
 | `npm run lint` / `npm run typecheck` | ESLint, TypeScript |
 
 The E2E tests start the real standalone server against a real database. Ollama is deliberately pointed at an unreachable address. Emergency replies, the error path, the contact form, saving an appointment and the whole admin login flow run for real. Only the LLM's reply in `/api/chat` is replaced in the browser (`page.route`) where a test needs a specific answer. So CI needs no model and the tests are deterministic, and there is no test-only code path in the app.
@@ -252,6 +254,7 @@ This is a demo, not a legal assessment. The design still treats the data as if i
 - **Local by default.** With `ollama`, no chat text leaves the server. With `mistral`, the footer says so, and the server logs a warning at startup.
 - **Data minimisation.** The appointment request has no free-text "symptoms" field. The reason is one of a few fixed categories, and the preferred-time field only accepts text that contains a time word, so symptoms cannot end up there. The widget and the contact form ask users not to enter health data.
 - **Retention.** Chats, contact requests and appointment requests are deleted after `RETENTION_DAYS` (default 7), at startup and then hourly. This was tested with back-dated rows. `npm run cleanup` runs it by hand.
+- **Rate limit.** `/api/chat` allows 20 questions per hour and IP address, so one script cannot use up the free LLM quota of the live demo. The counter lives in Postgres because Vercel runs several short-lived instances. It stores an HMAC of the IP, never the IP itself, and the daily cleanup deletes counters after a day.
 - **Feedback.** Ratings are a single 👍/👎 stored on the answer itself, with no free-text field, so they are deleted with the chat. The knowledge-gap report embeds questions only when the page is opened and stores no vectors of patient text.
 - **Logs** contain only metadata (reply type, duration, error class or code). Error messages are not logged, because the database driver puts submitted values into them.
 - **Admin** uses an HMAC-signed, `httpOnly`, `SameSite=Strict` cookie with an 8-hour lifetime and a constant-time password comparison, and is checked in every admin page and Server Action itself (a small data access layer instead of middleware).
@@ -262,7 +265,7 @@ I built this project with **Claude Code** (Anthropic's coding agent) over 8 phas
 
 The way of working that made this useful rather than just fast:
 
-- **Options first, code second.** For each phase Claude Code proposed the architecture with options and trade-offs, and nothing was built before I agreed. All 51 decisions are in [`DECISIONS.md`](DECISIONS.md) (context, options, decision, reasoning).
+- **Options first, code second.** For each phase Claude Code proposed the architecture with options and trade-offs, and nothing was built before I agreed. All 52 decisions are in [`DECISIONS.md`](DECISIONS.md) (context, options, decision, reasoning).
 - **Measure before tuning.** The evaluation came before the prompt work. Tuning a prompt by feel went in circles early on: every change fixed one case and broke another. A small experiment (2 prompt formats × 2 field orders on 10 questions) settled it in one step.
 - **Click through it in the browser.** Several real bugs were invisible to the unit tests, because those use a fake model. Two examples: the model filled missing appointment fields with plausible defaults ("new patient", "statutory insurance"), and an optional field led to an endless follow-up loop.
 - **Write down what went wrong.** [`LEARNINGS.md`](LEARNINGS.md) has every non-obvious problem with its cause and fix.

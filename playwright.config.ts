@@ -40,6 +40,9 @@ export default defineConfig({
       ADMIN_PASSWORD,
       SESSION_SECRET: "e2e-session-secret-nur-fuer-tests-0123456789",
       RETENTION_DAYS: "7",
+      // Kleine Grenze, damit e2e/rate-limit.spec.ts sie schnell erreicht. Andere Tests nutzen eine Attrappe für /api/chat.
+      RATE_LIMIT_SECRET: "e2e-rate-limit-secret-nur-fuer-tests",
+      RATE_LIMIT_PER_HOUR: "3",
       PORT: String(PORT),
       HOSTNAME: "localhost",
     },

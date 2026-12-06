@@ -6,6 +6,7 @@ import { getChatProvider } from "@/lib/llm/chat";
 import { getEmbeddingProvider } from "@/lib/llm/embeddings";
 import { answer, MAX_HISTORY } from "@/lib/rag/answer";
 import { logError } from "@/lib/log";
+import { checkRateLimit, rateLimitText } from "@/lib/rateLimit";
 
 const RequestSchema = z.object({
   messages: z
@@ -39,6 +40,16 @@ export async function POST(request: Request) {
   const parsed = RequestSchema.safeParse(body);
   if (!parsed.success || parsed.data.messages.at(-1)?.role !== "user") {
     return Response.json({ error: "Ungültige Anfrage." }, { status: 400 });
+  }
+
+  // Erst nach der Prüfung zählen: Kaputte Anfragen kosten kein Kontingent (DECISIONS.md 052).
+  const limit = await checkRateLimit(request.headers);
+  if (!limit.allowed) {
+    console.info("chat rate_limited");
+    return Response.json(
+      { error: rateLimitText(limit.retryAfterSeconds) },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
   }
 
   const { messages, mode, sessionId } = parsed.data;
