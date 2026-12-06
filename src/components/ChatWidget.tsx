@@ -127,8 +127,11 @@ export function ChatWidget() {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={false}
-        className="fixed right-5 bottom-5 rounded-full bg-brand-700 px-5 py-3 font-medium text-white shadow-lg hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+        className="fixed right-4 bottom-4 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-brand-700 py-3 pr-5 pl-4 font-medium text-white shadow-lg shadow-brand-900/20 hover:bg-brand-900 sm:right-6 sm:bottom-6"
       >
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="currentColor">
+          <path d="M10 2.5c-4.4 0-8 2.9-8 6.6 0 2 1.1 3.8 2.8 5L4 17.5l4-1.9c.6.1 1.3.2 2 .2 4.4 0 8-2.9 8-6.6S14.4 2.5 10 2.5z" />
+        </svg>
         Fragen? Zum Chat-Assistenten
       </button>
     );
@@ -138,30 +141,30 @@ export function ChatWidget() {
     <section
       aria-label="Chat-Assistent"
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-      className="fixed right-5 bottom-5 flex h-[min(640px,calc(100vh-2.5rem))] w-[min(400px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-xl border border-brand-100 bg-white shadow-2xl"
+      className="fixed inset-x-2 bottom-2 flex h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-brand-900/10 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[min(680px,calc(100dvh-3rem))] sm:w-[400px]"
     >
-      <header className="flex items-start justify-between gap-3 bg-brand-700 px-4 py-3 text-white">
+      <header className="flex items-center justify-between gap-3 bg-brand-700 py-3 pr-2 pl-5 text-white">
         <div>
-          <h2 className="font-semibold">Chat-Assistent</h2>
-          <p className="text-xs text-brand-100">Automatische Antworten aus den Praxisinformationen</p>
+          <h2 className="text-lg font-semibold">Chat-Assistent</h2>
+          <p className="text-sm text-brand-100">Automatische Antworten aus den Praxisinformationen</p>
         </div>
         <button
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Chat schließen"
           aria-expanded={true}
-          className="rounded px-2 text-xl leading-none hover:bg-brand-900"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-2xl leading-none hover:bg-brand-900 focus-visible:outline-white"
         >
           ×
         </button>
       </header>
 
-      <p className="border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-900">
+      <p className="border-b border-red-200 bg-red-50 px-5 py-2.5 text-sm text-red-900">
         Im Notfall sofort <strong>112</strong> anrufen. Außerhalb der Sprechzeiten: <strong>116117</strong>.
       </p>
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm" aria-live="polite">
-        <p className="rounded-lg bg-brand-50 px-3 py-2">{GREETING}</p>
+      <div className="flex-1 space-y-3 overflow-y-auto bg-surface px-4 py-5 text-[0.9375rem] leading-6" aria-live="polite">
+        <p className="mr-8 rounded-2xl rounded-bl-md bg-white px-4 py-2.5 ring-1 ring-brand-900/5">{GREETING}</p>
         {entries.map((e, i) => (
           <Message
             key={i}
@@ -180,7 +183,7 @@ export function ChatWidget() {
           />
         ))}
         {loading && (
-          <p className="text-slate-500">
+          <p className="px-1 text-slate-600">
             {mode === "appointment" ? "Ich prüfe Ihre Angaben …" : "Der Assistent sucht eine Antwort …"}
           </p>
         )}
@@ -192,7 +195,7 @@ export function ChatWidget() {
           e.preventDefault();
           void send();
         }}
-        className="border-t border-brand-100 p-3"
+        className="border-t border-brand-100 bg-white p-3"
       >
         <div className="mb-2 flex justify-end">
           {mode === "faq" ? (
@@ -230,17 +233,17 @@ export function ChatWidget() {
             placeholder={
               mode === "appointment" ? "z. B. Erika Muster, 040 123456, …" : "z. B. Wie bestelle ich ein Folgerezept?"
             }
-            className="flex-1 resize-none rounded-md border border-slate-300 px-3 py-2 focus:border-brand-600 focus:outline-none"
+            className="flex-1 resize-none rounded-xl border border-line px-3 py-2 focus:border-brand-700 focus-visible:outline-offset-0"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="self-end rounded-md bg-brand-700 px-4 py-2 font-medium text-white disabled:opacity-40"
+            className="min-h-11 self-end rounded-xl bg-brand-700 px-4 font-medium text-white hover:bg-brand-900 disabled:opacity-40"
           >
             Senden
           </button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-sm text-slate-600">
           Bitte geben Sie keine Gesundheitsdaten ein (Beschwerden, Diagnosen, Medikamente).
         </p>
       </form>
@@ -249,9 +252,9 @@ export function ChatWidget() {
 }
 
 const SMALL_BUTTON =
-  "rounded-md border border-brand-600 px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-40";
+  "inline-flex min-h-10 items-center rounded-full border border-brand-600 bg-white px-4 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-40";
 const PRIMARY_BUTTON =
-  "rounded-md bg-brand-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-900 disabled:opacity-40";
+  "inline-flex min-h-10 items-center rounded-full bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-900 disabled:opacity-40";
 
 const DRAFT_FIELDS = Object.keys(LABELS) as DraftField[];
 const VALUE_LABELS: Record<string, string> = { neu: "Neupatient", bestehend: "bereits Patient" };
@@ -269,16 +272,16 @@ type MessageProps = {
 
 function Message({ entry, active, mode, onHandover, onStartAppointment, onConfirm, onChange, onCancel }: MessageProps) {
   if (entry.role === "user") {
-    return <p className="ml-8 rounded-lg bg-slate-100 px-3 py-2 whitespace-pre-wrap">{entry.text}</p>;
+    return <p className="ml-10 rounded-2xl rounded-br-md bg-brand-700 px-4 py-2.5 whitespace-pre-wrap text-white">{entry.text}</p>;
   }
   if (entry.role === "error") {
-    return <p className="mr-8 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">{entry.text}</p>;
+    return <p className="mr-8 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-amber-900">{entry.text}</p>;
   }
 
   const { reply, sessionId } = entry;
   if (reply.type === "emergency") {
     return (
-      <p role="alert" className="mr-8 rounded-lg border border-red-300 bg-red-50 px-3 py-2 font-medium text-red-900">
+      <p role="alert" className="mr-8 rounded-2xl border border-red-300 bg-red-50 px-4 py-2.5 font-medium text-red-900">
         {reply.text}
       </p>
     );
@@ -287,12 +290,12 @@ function Message({ entry, active, mode, onHandover, onStartAppointment, onConfir
   if (reply.type === "appointment_draft") {
     const { draft } = reply;
     return (
-      <div className="mr-8 rounded-lg border border-brand-600 bg-white px-3 py-2">
+      <div className="mr-8 rounded-2xl border border-brand-600 bg-white px-4 py-3">
         <p>{reply.text}</p>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           {DRAFT_FIELDS.map((f) => (
             <div key={f} className="contents">
-              <dt className="text-slate-500">{LABELS[f]}</dt>
+              <dt className="text-slate-600">{LABELS[f]}</dt>
               <dd className="break-words">{VALUE_LABELS[draft[f]] ?? draft[f]}</dd>
             </div>
           ))}
@@ -315,10 +318,10 @@ function Message({ entry, active, mode, onHandover, onStartAppointment, onConfir
   }
 
   return (
-    <div className="mr-8 rounded-lg bg-brand-50 px-3 py-2">
+    <div className="mr-8 rounded-2xl rounded-bl-md bg-white px-4 py-2.5 ring-1 ring-brand-900/5">
       <p className="whitespace-pre-wrap">{reply.text}</p>
       {"offerAppointment" in reply && reply.offerAppointment && active && mode === "faq" && (
-        <button type="button" onClick={onStartAppointment} className={`mt-2 ${PRIMARY_BUTTON}`}>
+        <button type="button" onClick={onStartAppointment} className={`mt-3 ${PRIMARY_BUTTON}`}>
           Termin anfragen
         </button>
       )}
@@ -326,15 +329,15 @@ function Message({ entry, active, mode, onHandover, onStartAppointment, onConfir
         <Link
           href="/kontakt"
           onClick={onHandover}
-          className="mt-2 inline-block rounded-md bg-brand-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-900"
+          className={`mt-3 ${PRIMARY_BUTTON}`}
         >
           Zum Kontaktformular
         </Link>
       )}
       {reply.type === "answer" && reply.sources.length > 0 && (
-        <div className="mt-2 border-t border-brand-100 pt-2">
-          <p className="text-xs text-slate-500">Quellen:</p>
-          <ul className="mt-1 space-y-0.5 text-xs text-brand-900">
+        <div className="mt-3 border-t border-brand-100 pt-2">
+          <p className="text-sm text-slate-600">Quellen:</p>
+          <ul className="mt-1 space-y-0.5 text-sm text-brand-900">
             {reply.sources.map((s) => (
               <li key={s.section}>{s.section}</li>
             ))}
@@ -366,16 +369,16 @@ function FeedbackButtons({ messageId, sessionId }: { messageId: number; sessionI
     }
   }
 
-  if (state === "done") return <p className="mt-2 text-xs text-slate-500">Danke für Ihre Rückmeldung.</p>;
+  if (state === "done") return <p className="mt-2 text-sm text-slate-600">Danke für Ihre Rückmeldung.</p>;
   return (
-    <div className="mt-2 flex items-center gap-1 text-xs text-slate-500">
+    <div className="mt-2 flex items-center gap-1 text-sm text-slate-600">
       <span>{state === "error" ? "Rückmeldung nicht gespeichert." : "War die Antwort hilfreich?"}</span>
       <button
         type="button"
         onClick={() => rate("up")}
         disabled={state === "sending"}
         aria-label="Antwort war hilfreich"
-        className="rounded px-1.5 py-0.5 hover:bg-brand-100 disabled:opacity-40"
+        className="flex size-10 items-center justify-center rounded-full text-base hover:bg-brand-50 disabled:opacity-40"
       >
         👍
       </button>
@@ -384,7 +387,7 @@ function FeedbackButtons({ messageId, sessionId }: { messageId: number; sessionI
         onClick={() => rate("down")}
         disabled={state === "sending"}
         aria-label="Antwort war nicht hilfreich"
-        className="rounded px-1.5 py-0.5 hover:bg-brand-100 disabled:opacity-40"
+        className="flex size-10 items-center justify-center rounded-full text-base hover:bg-brand-50 disabled:opacity-40"
       >
         👎
       </button>

@@ -12,5 +12,5 @@ const NOTES = {
 
 export async function ProcessingNote() {
   await connection();
-  return <p className="mt-2 text-xs text-slate-500">{NOTES[getProviderName()]}</p>;
+  return <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600">{NOTES[getProviderName()]}</p>;
 }

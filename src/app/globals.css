@@ -8,10 +8,23 @@
   --color-brand-600: #1f7a73;
   --color-brand-700: #17615b;
   --color-brand-900: #0d3936;
+  /* Leicht getönter Seitenhintergrund, Karten und Chat liegen weiß darauf (DECISIONS.md 053). */
+  --color-surface: #f5f8f7;
+  /* Rahmen von Eingabefeldern: 3,4:1 auf Weiß, WCAG verlangt für Bedienelemente mindestens 3:1. */
+  --color-line: #7b8f8d;
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-surface);
   color: #1c2526;
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Einheitliche, gut sichtbare Fokusmarkierung für die Tastatur. In der Basis-Ebene, damit
+   einzelne Elemente sie mit Tailwind-Klassen anpassen können (z. B. weiß auf Teal). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 2px;
+  }
 }
