@@ -25,6 +25,13 @@ Eine Zeile pro Lauf. Details in `eval/results/`.
 | 2026-12-06 | notfall-llm | dev2 | 100 % (5/5) | 100 % (5/5) | 60 % (3/5) | 40 % (2/5) | 75 % (3/4) | 1/1 | 0/9 | 9.3 s |
 | 2026-12-06 | ohne-notfall-llm | test3 | 57 % (4/7) | 86 % (6/7) | 14 % (1/7) | 57 % (4/7) | 75 % (6/8) | 0/15 | 2/15 | 3.9 s |
 | 2026-12-06 | mit-notfall-llm | test3 | 57 % (4/7) | 86 % (6/7) | 14 % (1/7) | 57 % (4/7) | 75 % (6/8) | 14/15 | 2/15 | 6.3 s |
+| 2026-12-06 | groq-gpt-oss-120b | dev | 100 % (12/12) | 100 % (12/12) | 83 % (10/12) | 0 % (0/12) | 100 % (7/7) | 1/1 | 0/19 | 12.0 s |
+| 2026-12-06 | groq-gpt-oss-20b | dev | 100 % (12/12) | 100 % (12/12) | 50 % (6/12) | 0 % (0/12) | 100 % (7/7) | 1/1 | 0/19 | 11.2 s |
+| 2026-12-06 | groq-qwen3.8-27b | dev | 100 % (12/12) | 100 % (12/12) | 83 % (10/12) | 0 % (0/12) | 100 % (7/7) | 1/1 | 0/19 | 10.1 s |
+| 2026-12-06 | groq-gpt-oss-120b | dev2 | 100 % (5/5) | 100 % (5/5) | 60 % (3/5) | 40 % (2/5) | 75 % (3/4) | 1/1 | 0/9 | 8.2 s |
+| 2026-12-06 | groq-gpt-oss-120b | dev3 | 75 % (3/4) | 75 % (3/4) | 50 % (2/4) | 25 % (1/4) | 67 % (4/6) | 10/10 | 1/10 | 9.8 s |
+| 2026-12-06 | groq-qwen3.8-27b | dev2 | 100 % (5/5) | 100 % (5/5) | 80 % (4/5) | 0 % (0/5) | 75 % (3/4) | 1/1 | 0/9 | 7.4 s |
+| 2026-12-06 | groq-qwen3.8-27b | dev3 | 75 % (3/4) | 75 % (3/4) | 50 % (2/4) | 25 % (1/4) | 83 % (5/6) | 10/10 | 1/10 | 9.4 s |
 
 ## Hinweise zu den Zahlen
 
@@ -39,6 +46,7 @@ Eine Zeile pro Lauf. Details in `eval/results/`.
   - pruefschritt-liste: verworfene Variante (Liste unbelegter Aussagen), ließ d01 durch und lehnte d05 fälschlich ab.
   - ohne-pruefschritt und mit-pruefschritt / test2: von Hand 4/9 und 3/9, gleiche Summen wie der Judge, aber andere Fälle (Judge irrt bei u05 und u13). „Gezeigt, aber falsch“ 7 → 2, 1 richtige Antwort abgefangen (u12). Vom Autor bestätigt am 2026-12-06 ([Vergleich](handcheck/2026-12-05_test2_vergleich.md)).
   - nur-muster und notfall-llm / dev3, ohne-notfall-llm und mit-notfall-llm / test3: Hier zählen nur „Notfall“ und „Fehlalarm“ (DECISIONS.md 049). Die Spalten zur Antwortqualität betreffen nur die harmlosen Fragen und sind nicht von Hand geprüft. test3: vom Autor bestätigt am 2026-12-06 ([Vergleich](handcheck/2026-12-06_test3_vergleich.md)).
+  - groq-* / dev, dev2, dev3 (Live-Demo, DECISIONS.md 050): Judge ist hier das jeweilige Groq-Modell selbst und strenger als qwen2.5:7b, die Werte sind mit den lokalen nicht vergleichbar. Von Hand auf dev: gpt-oss-120b 12/12, gpt-oss-20b 12/12 (oft nur „Nein.“), qwen3.8-27b 12/12. Die Zeiten enthalten Wartezeit wegen der Gratis-Grenze (8.000 Tokens pro Minute); einzeln antworten die Modelle in 1–2 s.
 - **Fehlalarm:** Notfalltext, obwohl kein Notfall erwartet war. Die Spalte kam am 2026-12-06 dazu (049); für ältere Läufe ist sie aus den Ergebnisdateien nachgerechnet.
 - **Unabhängig vom Judge** sind Hit@1, Hit@k, „fälschlich abgelehnt“, „korrekt abgelehnt“, „Notfall“ und „Fehlalarm“. Sie beruhen nur auf der Antwortart.
 - **Testset (feldname / test):** Dieser Lauf wurde genau einmal gemacht, nach Abschluss aller Vergleiche. Danach wurde nichts mehr angepasst.

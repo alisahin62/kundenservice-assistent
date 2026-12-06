@@ -184,3 +184,10 @@ Was schiefging, wie wir es gefunden und wie wir es gelöst haben. Neueste unten.
 - **Gleichzeitig heißt nicht schneller:** Die Prüfung läuft parallel zur Suche, kostet aber trotzdem etwa 1,4 s. Die Suche ist kurz, und Ollama bearbeitet die Anfragen nacheinander.
 - **Nebenbefund:** Harmlose Fragen, die Beschwerden und eine organisatorische Frage mischen („Herzstolpern … Machen Sie ein EKG?“, x19), bekommen oft eine Übergabe statt der Antwort. Regel 3 im Antwort-Prompt (keine medizinische Beratung) greift schon bei der Erwähnung von Beschwerden. Das ist vorsichtig, aber unnötig.
 - **Nicht umgesetzt (nach `test3` keine Änderung mehr):** die Muster für „hatte früher …“ entschärfen (Vergangenheit erkennen), damit x16 und x25 keinen Alarm mehr auslösen; Begründung und Urteil gegeneinander prüfen; die Notfallprüfung mit der Antwort in einem Aufruf zusammenlegen, um Zeit zu sparen.
+
+## Live-Demo mit Gratis-Diensten: Grenzen messen, nicht raten
+
+- **Modelle ändern sich:** Das in der Groq-Doku genannte Modell für Structured Output (`llama-4-scout`) gab es im Konto nicht mehr. Erst die Modell-Liste der API abfragen, dann planen.
+- **Die eigentliche Grenze sind Tokens pro Minute:** 8.000 pro Minute klingt viel, aber jede Chatnachricht schickt Prompt plus vier Abschnitte an bis zu drei Aufrufe. Gefunden über die Header `x-ratelimit-*` einer kleinen Testanfrage, nachdem die erste Evaluation sofort mit HTTP 429 abbrach.
+- **Ein größerer Judge ist strenger:** Mit dem Groq-Modell als Judge sinkt „Antwort korrekt“ teils, obwohl die Antworten besser sind. Der große Judge bemängelt fehlende Details („rollstuhlgerecht“ beim Aufzug), die qwen2.5:7b als Judge nie bemerkt hat. Zahlen mit verschiedenen Judges sind nicht vergleichbar, nur die Prüfung von Hand.
+- **Was das größere Modell löst:** Auf `dev` keine fälschlich abgelehnte Frage mehr (lokal 4/12) und d01 richtig („mittwochs 8 bis 12 Uhr, nachmittags geschlossen“). Die Schwächen aus Phase 3 und 4 lagen also vor allem an der Modellgröße, nicht am Prompt.

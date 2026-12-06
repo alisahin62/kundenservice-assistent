@@ -12,6 +12,12 @@ export async function register() {
     );
   }
 
+  if (process.env.LLM_PROVIDER === "groq") {
+    console.warn("LLM_PROVIDER=groq: Chatinhalte gehen an Groq und Cloudflare (USA). Nur für die öffentliche Demo (DECISIONS.md 050).");
+  }
+
+  // Auf Vercel läuft kein dauerhafter Server: Dort löscht ein täglicher Cron (/api/cron/cleanup).
+  if (process.env.VERCEL) return;
   const { startRetentionSchedule } = await import("./lib/retention");
   startRetentionSchedule();
 }

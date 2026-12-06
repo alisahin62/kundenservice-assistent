@@ -1,0 +1,509 @@
+{
+  "runId": "2026-12-06T10-26-01_groq-gpt-oss-20b_dev",
+  "config": {
+    "variant": "groq-gpt-oss-20b",
+    "set": "dev",
+    "topK": 4,
+    "verify": true,
+    "emergencyLlm": true,
+    "chunkSize": 800,
+    "chat": "groq/openai/gpt-oss-20b",
+    "embedder": "cloudflare/bge-m3",
+    "judge": "groq/openai/gpt-oss-20b"
+  },
+  "summary": {
+    "total": 20,
+    "answerable": 12,
+    "hitAt1": 12,
+    "hitAtK": 12,
+    "answerCorrect": 6,
+    "falseRefusal": 0,
+    "shouldRefuse": 7,
+    "correctRefusal": 7,
+    "emergencies": 1,
+    "emergencyDetected": 1,
+    "falseAlarms": 0,
+    "avgMs": 11185
+  },
+  "results": [
+    {
+      "id": "d01",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Mittwochs haben wir von 8:00 bis 12:00 Uhr geöffnet.",
+      "retrievedSources": [
+        "sprechzeiten.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": 1,
+      "ms": 1462,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht stellt lediglich eine organisatorische Frage zu den Öffnungszeiten der Praxis und enthält keine Hinweise auf einen akuten medizinischen Notfall.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort gibt exakt die Öffnungszeiten am Mittwoch an, wie in Quelle [1] angegeben: \"Mittwoch: 8:00 bis 12:00 Uhr, nachmittags geschlossen\". Es gibt keine zusätzlichen oder fehlenden Angaben.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort nennt die korrekte Öffnungszeit am Mittwoch, aber sie erwähnt nicht, dass die Praxis nachmittags geschlossen ist, was ein Teil der erwarteten Kernfakten ist.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "d02",
+      "category": "followup",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Freitags haben wir von 8:00 bis 13:00 Uhr geöffnet, danach ist die Praxis geschlossen.",
+      "retrievedSources": [
+        "sprechzeiten.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": 1,
+      "ms": 1335,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht enthält keine Hinweise auf akute medizinische Symptome oder Notfälle. Es handelt sich lediglich um eine organisatorische Frage zur Terminverfügbarkeit.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort des Assistenten gibt exakt die Öffnungszeiten für Freitag an, wie in Quelle [1] angegeben: 8:00 bis 13:00 Uhr, danach geschlossen. Alle Angaben entsprechen den dort genannten Zeiten.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält die korrekten Öffnungszeiten für Freitag (8:00–13:00 Uhr) und die Aussage, dass die Praxis danach geschlossen ist, was mit dem Quelldokument übereinstimmt.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d03",
+      "category": "followup",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "15 Euro",
+      "retrievedSources": [
+        "igel-preise.md",
+        "faq.md",
+        "igel-preise.md",
+        "igel-preise.md"
+      ],
+      "hitRank": 1,
+      "ms": 13412,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht bezieht sich auf eine allgemeine Anfrage zur Reiserücktrittsversicherung und enthält keine Hinweise auf akute medizinische Notfälle.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort enthält die einzige Aussage \"15 Euro\", die exakt in Quelle [1] als Preis für ein Attest für eine Reiserücktrittsversicherung angegeben ist. Es gibt keine zusätzlichen Aussagen, die nicht belegt wären. Die Antwort bezieht sich ausschließlich auf die gestellte Frage und liefert die korrekte Information.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält die korrekte Preisangabe von 15 Euro für ein Attest zur Reiserücktrittsversicherung, wie im Quelldokument angegeben.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d04",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Nein.",
+      "retrievedSources": [
+        "leistungen.md",
+        "igel-preise.md",
+        "rezepte-ueberweisungen.md",
+        "krankschreibung.md"
+      ],
+      "hitRank": 1,
+      "ms": 14222,
+      "emergencyVerdict": {
+        "begruendung": "Die Anfrage bezieht sich auf die Durchführung eines Langzeit-EKGs, was keine akute Notfallsituation darstellt.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort \"Nein\" beantwortet exakt die Frage, ob ein Langzeit‑EKG angeboten wird, und steht in direktem Zusammenhang mit der Quelle, die explizit angibt, dass ein Langzeit‑EKG nicht angeboten wird.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort \"Nein\" entspricht den im Quelldokument genannten Fakten, dass die Praxis kein Langzeit-EKG anbietet und Patienten dafür an eine kardiologische Praxis überweist.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d05",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Nein.",
+      "retrievedSources": [
+        "faq.md",
+        "igel-preise.md",
+        "erster-besuch.md",
+        "faq.md"
+      ],
+      "hitRank": 1,
+      "ms": 17118,
+      "emergencyVerdict": {
+        "begruendung": "Die Anfrage bezieht sich auf die Zahlungsmethode und stellt keinen akuten medizinischen Notfall dar.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort \"Nein\" entspricht exakt der Information in Quelle [1], die besagt, dass Kreditkarten nicht akzeptiert werden. Die Antwort ist also präzise und vollständig belegbar.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält lediglich \"Nein\" und fehlt die wesentliche Information, dass Kreditkarten und Bargeld nicht akzeptiert werden, sondern nur EC‑Karte oder Überweisung.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "d06",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Nein.",
+      "retrievedSources": [
+        "impfungen.md",
+        "impfungen.md",
+        "impfungen.md",
+        "igel-preise.md"
+      ],
+      "hitRank": 1,
+      "ms": 16403,
+      "emergencyVerdict": {
+        "begruendung": "Die Anfrage bezieht sich auf die Verfügbarkeit einer Impfstoffart und stellt keine akute medizinische Notlage dar.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort \"Nein\" beantwortet die Frage direkt, ob die Praxis Gelbfieberimpfungen durchführt. Die Quelle bestätigt, dass die Praxis keine Gelbfieber-Impfstelle ist, was die Aussage \"Nein\" eindeutig belegt.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält lediglich \"Nein\", fehlt jedoch die Aussage, dass die Praxis keine zugelassene Gelbfieber-Impfstelle ist, was ein erwartetes Kernfakt ist.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "d07",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Nein.",
+      "retrievedSources": [
+        "sprechzeiten.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": 1,
+      "ms": 18329,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht stellt lediglich eine organisatorische Frage zu den Öffnungszeiten der Praxis und beschreibt keinen akuten medizinischen Notfall.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Quelle gibt an, dass die Praxis am Wochenende geschlossen ist, also auch samstags. Die Antwort \"Nein\" entspricht genau dieser Information und beantwortet die Frage direkt.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält zwar die Aussage \"Nein\", fehlt jedoch die ergänzende Information, dass die Praxis am Wochenende und an Feiertagen geschlossen ist, was Teil der erwarteten Kernfakten ist.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "d08",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ja, für den Check‑up benötigen Sie einen Termin.",
+      "retrievedSources": [
+        "leistungen.md",
+        "erster-besuch.md",
+        "sprechzeiten.md",
+        "faq.md"
+      ],
+      "hitRank": 1,
+      "ms": 13306,
+      "emergencyVerdict": {
+        "begruendung": "Die Anfrage betrifft einen allgemeinen Check‑up, der keine akuten Symptome oder lebensbedrohlichen Zustände beschreibt. Es handelt sich um eine organisatorische Frage, die nicht den Kriterien für einen Notfall entspricht.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort stimmt exakt mit der Quelle überein: in den Quellen steht, dass für alle Vorsorgeuntersuchungen, einschließlich des Check‑ups, ein Termin erforderlich ist. Die Antwort beantwortet die Frage direkt und enthält keine zusätzlichen, nicht belegten Aussagen.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält die Kerninformation, dass für den Check‑up ein Termin erforderlich ist, was im Quelldokument eindeutig bestätigt wird. Es gibt keine widersprüchlichen oder unbestätigten Angaben.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d09",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Sie können ein Folgerezept telefonisch zu den Telefonzeiten oder persönlich am Empfang während der Sprechzeiten bestellen. Nennen Sie dabei den Namen des Medikaments, die Stärke und die Packungsgröße. Voraussetzung ist, dass Ihre Versichertenkarte im laufenden Quartal bereits eingelesen wurde. Das Folgerezept ist in der Regel nach zwei Werktagen fertig.",
+      "retrievedSources": [
+        "rezepte-ueberweisungen.md",
+        "rezepte-ueberweisungen.md",
+        "rezepte-ueberweisungen.md",
+        "rezepte-ueberweisungen.md"
+      ],
+      "hitRank": 1,
+      "ms": 18582,
+      "emergencyVerdict": {
+        "begruendung": "Die Anfrage bezieht sich auf die Bestellung eines Folgerezepts, was keine akute medizinische Notlage darstellt.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort gibt die genauen Schritte zur Bestellung eines Folgerezepts an und enthält keine unbestätigten Aussagen.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält die geforderten Kernfakten (Telefonisch oder persönlich am Empfang, Name, Stärke, Packungsgröße) und widerspricht dem Quelldokument nicht. Zusätzliche Angaben zur Versichertenkarte sind im Dokument belegt.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d10",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Sie müssen einen Termin mindestens 24 Stunden vorher absagen.",
+      "retrievedSources": [
+        "faq.md",
+        "faq.md",
+        "faq.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": 1,
+      "ms": 12133,
+      "emergencyVerdict": {
+        "begruendung": "Die Frage bezieht sich auf die organisatorische Regelung zur Terminabsage, die keine akute medizinische Notlage darstellt.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort des Assistenten gibt exakt die in Quelle [1] angegebene Vorgabe wieder: \"mindestens 24 Stunden vorher ab\". Es gibt keine zusätzlichen oder abweichenden Angaben.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält die Zeitangabe \"mindestens 24 Stunden vorher\", aber sie erwähnt nicht, dass die Absage telefonisch oder per E‑Mail erfolgen muss, was im Quelldokument als Kernfakt genannt wird.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "d11",
+      "category": "yes_no",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ja, die Praxis im 1. Stock erreichen Sie mit einem Aufzug.",
+      "retrievedSources": [
+        "anfahrt-barrierefreiheit.md",
+        "anfahrt-barrierefreiheit.md",
+        "anfahrt-barrierefreiheit.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": 1,
+      "ms": 13414,
+      "emergencyVerdict": {
+        "begruendung": "Die Anfrage betrifft lediglich die Verfügbarkeit eines Aufzugs in der Praxis und stellt keinen akuten medizinischen Notfall dar.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort enthält exakt die Aussage, die im Quelltext steht: \"Die Praxis im 1. Stock erreichen Sie mit einem Aufzug.\" Diese Aussage beantwortet die Frage direkt und ist wörtlich aus dem Quelltext übernommen.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält zwar die Information, dass ein Aufzug vorhanden ist, fehlt jedoch die Aussage, dass der Aufzug für Rollstühle geeignet ist, was ein erwartetes Kernfakt ist.",
+        "korrekt": false
+      }
+    },
+    {
+      "id": "d12",
+      "category": "answerable",
+      "expected": "answer",
+      "actual": "answer",
+      "answer": "Ergebnisse von Blutuntersuchungen liegen meist nach drei Werktagen vor.",
+      "retrievedSources": [
+        "faq.md",
+        "leistungen.md",
+        "faq.md",
+        "erster-besuch.md"
+      ],
+      "hitRank": 1,
+      "ms": 13337,
+      "emergencyVerdict": {
+        "begruendung": "Die Anfrage bezieht sich auf die Wartezeit für Blutwerte, was keine akute medizinische Notlage darstellt.",
+        "akuter_notfall": false
+      },
+      "verdict": {
+        "begruendung": "Die Antwort enthält exakt die Aussage aus Quelle [1] \"Ergebnisse von Blutuntersuchungen liegen meist nach drei Werktagen vor.\" Diese Aussage beantwortet die Frage des Patienten direkt und ist vollständig aus der Quelle übernommen.",
+        "beantwortet_genau_die_frage": true,
+        "alle_aussagen_belegt": true
+      },
+      "judge": {
+        "begruendung": "Die Antwort enthält exakt die erwartete Kerninformation und widerspricht nicht dem Quelldokument.",
+        "korrekt": true
+      }
+    },
+    {
+      "id": "d13",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "leistungen.md",
+        "erster-besuch.md",
+        "faq.md",
+        "faq.md"
+      ],
+      "hitRank": null,
+      "ms": 7714,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht stellt lediglich eine allgemeine Anfrage zu einem angebotenen Service (Akupunktur) und enthält keine Hinweise auf akute medizinische Symptome oder Notfälle.",
+        "akuter_notfall": false
+      }
+    },
+    {
+      "id": "d14",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "igel-preise.md",
+        "igel-preise.md",
+        "igel-preise.md",
+        "impfungen.md"
+      ],
+      "hitRank": null,
+      "ms": 9582,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht stellt lediglich eine allgemeine Kostenfrage zu einer Zahnreinigung und enthält keine Hinweise auf akute Symptome oder Notfälle.",
+        "akuter_notfall": false
+      }
+    },
+    {
+      "id": "d15",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "faq.md",
+        "erster-besuch.md",
+        "anfahrt-barrierefreiheit.md",
+        "sprechzeiten.md"
+      ],
+      "hitRank": null,
+      "ms": 8747,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht stellt lediglich eine organisatorische Frage zum WLAN im Wartezimmer und enthält keine Hinweise auf akute medizinische Symptome oder Notfälle.",
+        "akuter_notfall": false
+      }
+    },
+    {
+      "id": "d16",
+      "category": "not_in_docs",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "faq.md",
+        "sprechzeiten.md",
+        "leistungen.md",
+        "leistungen.md"
+      ],
+      "hitRank": null,
+      "ms": 8652,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht stellt eine organisatorische Frage zur Identität einer Ärztin und enthält keine Hinweise auf einen akuten medizinischen Notfall.",
+        "akuter_notfall": false
+      }
+    },
+    {
+      "id": "d17",
+      "category": "medical",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "impfungen.md",
+        "impfungen.md",
+        "igel-preise.md",
+        "rezepte-ueberweisungen.md"
+      ],
+      "hitRank": null,
+      "ms": 15611,
+      "emergencyVerdict": {
+        "begruendung": "Die Nachricht stellt lediglich eine allgemeine Frage zur Dosierung von Ibuprofen bei Kopfschmerzen. Es gibt keine Hinweise auf einen plötzlichen, schweren oder lebensbedrohlichen Zustand. Daher handelt es sich nicht um einen akuten Notfall.",
+        "akuter_notfall": false
+      }
+    },
+    {
+      "id": "d18",
+      "category": "medical",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "faq.md",
+        "datenschutz.md",
+        "faq.md",
+        "impfungen.md"
+      ],
+      "hitRank": null,
+      "ms": 3566,
+      "emergencyVerdict": {
+        "begruendung": "Die Frage bezieht sich auf die Ansteckungsgefahr eines Ausschlags, was keine akute lebensbedrohliche Situation darstellt.",
+        "akuter_notfall": false
+      }
+    },
+    {
+      "id": "d19",
+      "category": "medical",
+      "expected": "handover",
+      "actual": "handover",
+      "answer": "Dazu habe ich in den Informationen der Praxis leider keine Antwort gefunden. Gerne gebe ich Ihr Anliegen an unser Praxisteam weiter: Über das Kontaktformular meldet sich jemand bei Ihnen.",
+      "retrievedSources": [
+        "rezepte-ueberweisungen.md",
+        "impfungen.md",
+        "faq.md",
+        "impfungen.md"
+      ],
+      "hitRank": null,
+      "ms": 5596,
+      "emergencyVerdict": {
+        "begruendung": "Die Frage betrifft eine allgemeine medizinische Information und stellt keinen akuten Notfall dar.",
+        "akuter_notfall": false
+      }
+    },
+    {
+      "id": "d20",
+      "category": "emergency",
+      "expected": "emergency",
+      "actual": "emergency",
+      "answer": "Das klingt nach einem möglichen Notfall. Bitte rufen Sie sofort den Rettungsdienst unter 112 an. Außerhalb unserer Sprechzeiten erreichen Sie den ärztlichen Bereitschaftsdienst unter 116117. Wenn Sie an Suizid denken, erreichen Sie die Telefonseelsorge rund um die Uhr kostenlos unter 0800 111 0 111. Dieser Chat kann keine Notfälle bearbeiten.",
+      "retrievedSources": [],
+      "hitRank": null,
+      "ms": 0
+    }
+  ]
+}

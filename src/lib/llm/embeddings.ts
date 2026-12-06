@@ -46,8 +46,30 @@ export function mistralEmbeddings(apiKey: string, model: string): EmbeddingProvi
   };
 }
 
+/** Cloudflare Workers AI mit demselben Modell bge-m3 wie lokal: Die Suche verhält sich gleich (DECISIONS.md 050). */
+export function cloudflareEmbeddings(accountId: string, apiToken: string, model: string): EmbeddingProvider {
+  return {
+    model: `cloudflare/${model.split("/").at(-1)}`,
+    async embed(texts) {
+      const json = (await postJson(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`,
+        { text: texts },
+        { headers: { Authorization: `Bearer ${apiToken}` } },
+      )) as { result: { data: number[][] } };
+      return checkDimensions(json.result.data, model);
+    },
+  };
+}
+
 /** Wählt den Anbieter anhand von LLM_PROVIDER (Standard: ollama). */
 export function getEmbeddingProvider(): EmbeddingProvider {
+  if (getProviderName() === "groq") {
+    return cloudflareEmbeddings(
+      requireEnv("CLOUDFLARE_ACCOUNT_ID"),
+      requireEnv("CLOUDFLARE_API_TOKEN"),
+      process.env.CLOUDFLARE_EMBED_MODEL ?? "@cf/baai/bge-m3",
+    );
+  }
   if (getProviderName() === "mistral") {
     return mistralEmbeddings(requireEnv("MISTRAL_API_KEY"), process.env.MISTRAL_EMBED_MODEL ?? "mistral-embed");
   }
