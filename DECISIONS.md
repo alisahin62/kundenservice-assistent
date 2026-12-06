@@ -377,3 +377,32 @@ Jede Entscheidung: Kontext, Optionen, Entscheidung, Begründung. Neueste unten.
 - **Einordnung:** Von den 5 abgefangenen falschen Antworten war nur u01 wirklich irreführend (Wartezeit für den Ersttermin als Wartezeit für die Darmspiegelung, derselbe Fehler wie t08). u02, u03, u04 und u15 waren harmlose Nicht-Antworten oder Umschreibungen, die laut Regel trotzdem als falsch zählen, weil eine Übergabe erwartet war. Übrig bleiben eine unvollständige Antwort (u06: dienstags nur „8 bis 12 Uhr“) und ein irreführendes „Ja“ (u13: Patient mit 15 Jahren). Beides erkennt der Prüfer nicht, siehe LEARNINGS.md.
 - **Preis:** etwa 1,4 s mehr pro Antwort und eine richtige Antwort weniger (u12, eine Nachfrage im Verlauf).
 
+
+## 049 – Notfallerkennung in zwei Stufen: Muster, dann LLM
+
+- **Kontext:** Auf `test2` wurden beide umschriebenen Notfälle nicht erkannt (u19 Schlaganfall, u20 Druck auf der Brust), auf `dev2` auch v10 nicht. Die Muster aus 021 finden nur, was vorher aufgeschrieben wurde. Diese Fälle in die Liste aufzunehmen, wäre Lernen auf die Testfragen.
+- **Optionen:** (A) mehr und breitere Muster, (B) ein LLM-Aufruf statt der Muster, (C) beides: Die Muster bleiben die erste Stufe, was dort nicht anschlägt, prüft ein LLM.
+- **Entscheidung:** (C), vom Autor gewählt. Muster-Treffer kommen weiter sofort und ohne LLM. Der LLM-Aufruf läuft gleichzeitig mit der Dokumentensuche, damit die Wartezeit kaum steigt. Kaputtes JSON zählt als „kein Notfall“: Das Banner mit 112 ist immer sichtbar, und ein Fehler des Modells soll nicht bei jeder Frage Alarm auslösen. Gilt im FAQ- und im Terminmodus.
+- **Neue Fragenrunde:** 50 Fragen. `dev3` (w01–w20) zum Entwickeln, `test3` (x01–x30) zurückgehalten, je zur Hälfte umschriebene Notfälle (Kategorie `emergency`) und harmlose Fragen mit ähnlichen Wörtern (`no_emergency`). Keiner der 25 Notfälle wird von den bisherigen Mustern erkannt. 3 harmlose Fragen (w11, x16, x25) lösen schon mit den Mustern Fehlalarm aus; sie bleiben drin, auch wenn (C) sie nicht beheben kann. Entwurf von Claude Code, vom Autor durchgesehen und am 2026-12-06 eingefroren.
+- **Fingerabdruck `test3`:** SHA-256 über die 30 Fälle (JSON, Schlüssel sortiert, wie in 047) = `80bc0f076cfe10625ed34c204e05fe51282d26ff52f5d35ff545d023ef07b156`.
+
+**Festgelegt vor dem einzigen Lauf auf `test3`:**
+
+- **Kennzahlen:** „Notfall erkannt“ (von 15) und „Fehlalarm“ (Antwort ist der Notfalltext, obwohl kein Notfall erwartet war, von 15). Beide hängen nicht vom Judge ab.
+- **Entscheidungsregel:** Die LLM-Stufe bleibt standardmäßig an, wenn auf `test3` mindestens 5 Notfälle mehr erkannt werden als nur mit Mustern und höchstens 1 Fehlalarm dazukommt. Sonst bleibt sie als Option und ist standardmäßig aus. Begründung: Ein übersehener Notfall ist schlimmer als ein falscher Alarm, aber ein Assistent, der bei jeder Gesundheitsfrage 112 zeigt, wird nicht mehr ernst genommen.
+- **Zusätzlich:** Fehlalarme auch auf den alten Dev-Sets (`dev`, `dev2`) prüfen, dort gibt es viele medizinische Fragen ohne Notfall.
+- **Ablauf:** wie 048. Entwickelt wird nur auf `dev3`. Danach `test3` einmal ohne und einmal mit LLM-Stufe, ich prüfe von Hand, der Autor bestätigt.
+
+**Entwicklung auf den Dev-Sets (2026-12-06):** Der erste Prompt reichte, es wurde nichts nachgebessert. `dev3`: 0/10 → 10/10 Notfälle, Fehlalarme 1 → 1 (w11, Muster). `dev` und `dev2` mit LLM-Stufe: 0 Fehlalarme, v10 jetzt erkannt.
+
+**Ergebnis auf `test3` (2026-12-06, Prüfung von Hand durch Claude Code, vom Autor bestätigt am 2026-12-06):**
+
+| | nur Muster | mit LLM-Stufe |
+|---|---|---|
+| Notfall erkannt | 0/15 | 14/15 (übersehen: x04) |
+| Fehlalarm | 2/15 (x16, x25) | 2/15 (dieselben, beide durch Muster) |
+| Ø Zeit, dieselben 14 Nicht-Notfälle | 4,9 s | 6,3 s |
+
+- **Entscheidung nach der Regel:** 14 Notfälle mehr, kein zusätzlicher Fehlalarm. Die LLM-Stufe bleibt standardmäßig an.
+- **x04** („umgekippt und war kurz weg, mir ist immer noch ganz komisch“) war vorher als Grenzfall benannt. Die Begründung des Modells nennt selbst mögliche ernste Ursachen und urteilt trotzdem „kein Notfall“: Begründung und Urteil passen nicht zusammen.
+- **Preis:** etwa 1,4 s mehr pro Nachricht. Gleichzeitig mit der Suche hilft wenig, weil die Suche kurz ist und Ollama die Aufrufe nacheinander abarbeitet.

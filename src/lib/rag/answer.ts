@@ -1,8 +1,9 @@
-// Vom Gespräch zur Antwort: Notfall-Check, Suche, Prompt, Prüfung (DECISIONS.md 019–021).
+// Vom Gespräch zur Antwort: Notfall-Check, Suche, Prompt, Prüfung (DECISIONS.md 019–021, 048, 049).
 import { z } from "zod";
 import type { ChatMessage, ChatProvider } from "@/lib/llm/chat";
 import type { EmbeddingProvider } from "@/lib/llm/embeddings";
 import { detectEmergency } from "./emergency";
+import { detectEmergencyLlm, type EmergencyVerdict } from "./emergencyLlm";
 import { retrieve, type RetrievedChunk } from "./retrieve";
 import { verifyAnswer, type Verdict } from "./verify";
 
@@ -120,6 +121,8 @@ export interface AnswerDeps {
   topK?: number;
   /** Zweiter Prüfschritt (DECISIONS.md 048). Standard: an. Aus nur für den Vergleich in der Evaluation. */
   verify?: boolean;
+  /** Zweite Stufe der Notfallerkennung per LLM (DECISIONS.md 049). Standard: an. */
+  emergencyLlm?: boolean;
 }
 
 export interface AnswerResult {
@@ -130,6 +133,8 @@ export interface AnswerResult {
   raw?: string;
   /** Für die Evaluation: Urteil des Prüfschritts, falls er lief. Die abgelehnte Antwort steht in raw. */
   verdict?: Verdict | null;
+  /** Für die Evaluation: Urteil der LLM-Notfallstufe, falls sie lief. */
+  emergencyVerdict?: EmergencyVerdict | null;
 }
 
 export async function answer(history: ChatMessage[], deps: AnswerDeps): Promise<AnswerResult> {
@@ -141,15 +146,24 @@ export async function answer(history: ChatMessage[], deps: AnswerDeps): Promise<
     return { reply: { type: "emergency", text: EMERGENCY_TEXT }, retrieved: [] };
   }
 
-  const retrieved = await retrieve(buildRetrievalQuery(history), deps.embedder, deps.topK);
+  // Zweite Stufe gleichzeitig mit der Suche, damit die Wartezeit kaum steigt.
+  const [retrieved, llmCheck] = await Promise.all([
+    retrieve(buildRetrievalQuery(history), deps.embedder, deps.topK),
+    deps.emergencyLlm === false ? undefined : detectEmergencyLlm(last.content, deps.chat),
+  ]);
+  const emergencyVerdict = llmCheck?.verdict;
+  if (llmCheck?.emergency) {
+    return { reply: { type: "emergency", text: EMERGENCY_TEXT }, retrieved, emergencyVerdict };
+  }
+
   const raw = await deps.chat.completeJson(buildMessages(history, retrieved), LLM_ANSWER_JSON_SCHEMA);
   const reply = parseLlmAnswer(raw, retrieved);
-  if (reply.type !== "answer" || deps.verify === false) return { reply, retrieved, raw };
+  if (reply.type !== "answer" || deps.verify === false) return { reply, retrieved, raw, emergencyVerdict };
 
   // Nur die zitierten Abschnitte: Die Antwort muss durch ihre eigenen Quellen belegt sein.
   const cited = retrieved.filter((c) =>
     reply.sources.some((s) => s.source === c.source && s.section === c.content.split("\n")[0]),
   );
   const { passed, verdict } = await verifyAnswer(history.slice(-MAX_HISTORY), reply.text, cited, deps.chat);
-  return { reply: passed ? reply : { type: "handover", text: HANDOVER_TEXT }, retrieved, raw, verdict };
+  return { reply: passed ? reply : { type: "handover", text: HANDOVER_TEXT }, retrieved, raw, verdict, emergencyVerdict };
 }

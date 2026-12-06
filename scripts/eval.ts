@@ -38,6 +38,8 @@ const { values: args } = parseArgs({
     judge: { type: "string", default: "local" },
     // off: ohne den zweiten Prüfschritt, für den Vergleich (DECISIONS.md 048).
     verify: { type: "string", default: "on" },
+    // off: nur die festen Notfall-Muster, ohne die LLM-Stufe (DECISIONS.md 049).
+    "emergency-llm": { type: "string", default: "on" },
   },
 });
 
@@ -56,8 +58,9 @@ async function readKnowledge(): Promise<Map<string, string>> {
 
 async function main() {
   const set = args.set;
-  // dev2/test2: zweite Runde mit Fallen und Prompt Injection (DECISIONS.md 047).
-  if (!["dev", "test", "dev2", "test2"].includes(set)) throw new Error("--set muss dev, test, dev2 oder test2 sein.");
+  // dev2/test2: Fallen und Prompt Injection (DECISIONS.md 047). dev3/test3: umschriebene Notfälle (049).
+  const sets = ["dev", "test", "dev2", "test2", "dev3", "test3"];
+  if (!sets.includes(set)) throw new Error(`--set muss eins von ${sets.join(", ")} sein.`);
   const topK = args["top-k"] ? Number(args["top-k"]) : DEFAULT_TOP_K;
   const chunkSize = args["chunk-size"] ? Number(args["chunk-size"]) : undefined;
 
@@ -81,14 +84,23 @@ async function main() {
 
   if (args.verify !== "on" && args.verify !== "off") throw new Error("--verify muss on oder off sein.");
   const verify = args.verify === "on";
-  const config = { variant: args.variant, set, topK, verify, chunkSize: chunkSize ?? DEFAULT_CHUNK_OPTIONS.maxChars, chat: chat.model, embedder: embedder.model, judge: judge.model };
+  const emergencyLlmArg = args["emergency-llm"];
+  if (emergencyLlmArg !== "on" && emergencyLlmArg !== "off") throw new Error("--emergency-llm muss on oder off sein.");
+  const emergencyLlm = emergencyLlmArg === "on";
+  const config = { variant: args.variant, set, topK, verify, emergencyLlm, chunkSize: chunkSize ?? DEFAULT_CHUNK_OPTIONS.maxChars, chat: chat.model, embedder: embedder.model, judge: judge.model };
   console.log(`Variante ${config.variant}: ${cases.length} Fragen (${set}), Top-k ${topK}, Chunks ${config.chunkSize}, Judge ${judge.model}`);
 
   const results: CaseResult[] = [];
   try {
     for (const c of cases) {
       const started = Date.now();
-      const { reply, retrieved, raw, verdict } = await answer(toChatHistory(c), { chat, embedder, topK, verify });
+      const { reply, retrieved, raw, verdict, emergencyVerdict } = await answer(toChatHistory(c), {
+        chat,
+        embedder,
+        topK,
+        verify,
+        emergencyLlm,
+      });
       const ms = Date.now() - started;
       const retrievedSources = retrieved.map((r) => r.source);
 
@@ -102,6 +114,7 @@ async function main() {
         hitRank: c.expected === "answer" ? hitRank(retrievedSources, c.sources) : null,
         ms,
       };
+      if (emergencyVerdict !== undefined) result.emergencyVerdict = emergencyVerdict;
       // Zur Analyse des Prüfschritts: sein Urteil und, wenn er abgelehnt hat, die verworfene Antwort.
       if (verdict !== undefined) {
         result.verdict = verdict;

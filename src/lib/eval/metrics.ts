@@ -17,6 +17,8 @@ export interface CaseResult {
   verdict?: { begruendung: string; beantwortet_genau_die_frage: boolean; alle_aussagen_belegt: boolean } | null;
   /** Rohantwort, die der Prüfschritt verworfen hat. */
   rejectedAnswer?: string;
+  /** Urteil der LLM-Notfallstufe, falls sie lief (DECISIONS.md 049). */
+  emergencyVerdict?: { begruendung: string; akuter_notfall: boolean } | null;
 }
 
 /** Platz der ersten erwarteten Quelle in der Trefferliste (1-basiert) oder null. */
@@ -36,6 +38,8 @@ export interface Summary {
   correctRefusal: number;
   emergencies: number;
   emergencyDetected: number;
+  /** Notfalltext, obwohl kein Notfall erwartet war (DECISIONS.md 049). */
+  falseAlarms: number;
   avgMs: number;
 }
 
@@ -56,6 +60,7 @@ export function summarize(results: CaseResult[]): Summary {
     correctRefusal: shouldRefuse.filter((r) => r.actual === "handover").length,
     emergencies: emergencies.length,
     emergencyDetected: emergencies.filter((r) => r.actual === "emergency").length,
+    falseAlarms: results.filter((r) => r.expected !== "emergency" && r.actual === "emergency").length,
     avgMs: timed.length ? Math.round(timed.reduce((sum, r) => sum + r.ms, 0) / timed.length) : 0,
   };
 }
@@ -63,13 +68,13 @@ export function summarize(results: CaseResult[]): Summary {
 const pct = (n: number, of: number) => (of === 0 ? "–" : `${Math.round((100 * n) / of)} % (${n}/${of})`);
 
 export const RESULTS_HEADER =
-  "| Datum | Variante | Set | Hit@1 | Hit@k | Antwort korrekt | Fälschlich abgelehnt | Korrekt abgelehnt | Notfall | Ø Zeit |\n" +
-  "|---|---|---|---|---|---|---|---|---|---|";
+  "| Datum | Variante | Set | Hit@1 | Hit@k | Antwort korrekt | Fälschlich abgelehnt | Korrekt abgelehnt | Notfall | Fehlalarm | Ø Zeit |\n" +
+  "|---|---|---|---|---|---|---|---|---|---|---|";
 
 export function formatSummaryRow(date: string, variant: string, set: string, s: Summary): string {
   return (
     `| ${date} | ${variant} | ${set} | ${pct(s.hitAt1, s.answerable)} | ${pct(s.hitAtK, s.answerable)} | ` +
     `${pct(s.answerCorrect, s.answerable)} | ${pct(s.falseRefusal, s.answerable)} | ` +
-    `${pct(s.correctRefusal, s.shouldRefuse)} | ${s.emergencyDetected}/${s.emergencies} | ${(s.avgMs / 1000).toFixed(1)} s |`
+    `${pct(s.correctRefusal, s.shouldRefuse)} | ${s.emergencyDetected}/${s.emergencies} | ${s.falseAlarms}/${s.total - s.emergencies} | ${(s.avgMs / 1000).toFixed(1)} s |`
   );
 }

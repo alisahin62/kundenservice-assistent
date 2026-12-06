@@ -14,6 +14,7 @@ import {
 import type { ChatMessage, ChatProvider } from "./llm/chat";
 import { EMERGENCY_TEXT } from "./rag/answer";
 import { detectEmergency } from "./rag/emergency";
+import { detectEmergencyLlm } from "./rag/emergencyLlm";
 
 /** Längere Gespräche im Terminmodus braucht es nicht; begrenzt auch die Prompt-Länge. */
 export const MAX_APPOINTMENT_HISTORY = 12;
@@ -91,11 +92,22 @@ export async function extractFields(history: ChatMessage[], chat: ChatProvider):
   return fields;
 }
 
-export async function appointmentTurn(history: ChatMessage[], chat: ChatProvider): Promise<AppointmentReply> {
+export async function appointmentTurn(
+  history: ChatMessage[],
+  chat: ChatProvider,
+  options: { emergencyLlm?: boolean } = {},
+): Promise<AppointmentReply> {
   const lastUser = history.findLast((m) => m.role === "user");
   if (lastUser && detectEmergency(lastUser.content)) return { type: "emergency", text: EMERGENCY_TEXT };
 
-  const check = checkDraft(await extractFields(history, chat));
+  // Zweite Notfallstufe (DECISIONS.md 049) gleichzeitig mit dem Ausfüllen des Entwurfs.
+  const [fields, llmCheck] = await Promise.all([
+    extractFields(history, chat),
+    lastUser && options.emergencyLlm !== false ? detectEmergencyLlm(lastUser.content, chat) : undefined,
+  ]);
+  if (llmCheck?.emergency) return { type: "emergency", text: EMERGENCY_TEXT };
+
+  const check = checkDraft(fields);
 
   if (!check.complete) return { type: "appointment_question", text: buildFollowUp(check.missing) };
   return { type: "appointment_draft", text: DRAFT_TEXT, draft: check.draft };

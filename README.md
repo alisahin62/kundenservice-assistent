@@ -14,7 +14,7 @@ I built it as a portfolio project for Junior AI Engineer / Full-Stack roles. The
 
 - **Answers from the practice's own documents (RAG).** Answers cite the sections they come from. If the documents do not contain the answer, the assistant says so and offers the contact form instead of guessing.
 - **Second check before the patient sees an answer.** A separate LLM call compares the answer with the cited sections. Answers to a different question or with unsupported claims become a handover.
-- **Emergency check before the LLM.** Messages that sound like an emergency (chest pain, unconsciousness, suicidal thoughts …) get a fixed reply with 112 / 116117. The model is never asked.
+- **Emergency check in two stages.** Fixed keyword patterns (chest pain, unconsciousness, suicidal thoughts …) answer instantly, without the model. If none match, a separate LLM call checks whether the message describes an acute emergency in other words ("my father can't move his arm and his speech is slurred"). Either way the patient gets a fixed reply with 112 / 116117, never generated text.
 - **No medical advice.** Questions about symptoms, medication or diagnoses are declined and handed over.
 - **Appointment requests.** The LLM only fills in a draft (name, contact, new/existing patient, insurance, reason category, preferred time). The server checks every field against what the patient actually wrote, asks follow-up questions with fixed texts, and saves the request only after the patient confirms it.
 - **Contact form** as the handover to a human.
@@ -35,6 +35,7 @@ flowchart LR
   subgraph server [Next.js server]
     CHAT["/api/chat"]
     EM{Emergency<br/>keywords?}
+    EML{LLM: acute<br/>emergency?}
     RAG[Retrieve top 4 chunks]
     ANS[LLM answer as JSON<br/>+ source check]
     VER[Second LLM call checks<br/>answer against cited sources]
@@ -50,7 +51,9 @@ flowchart LR
 
   W --> CHAT --> EM
   EM -- yes --> FIX[Fixed 112 / 116117 reply]
-  EM -- "no, FAQ" --> RAG --> ANS --> VER
+  EM -- "no, FAQ" --> EML
+  EML -- yes --> FIX
+  EML -- no --> RAG --> ANS --> VER
   EM -- "no, appointment mode" --> APPT --> GROUND
   ANS -- no valid source --> HO[Handover to contact form]
   VER -- check fails --> HO
@@ -58,6 +61,7 @@ flowchart LR
   RAG <--> LLM
   ANS <--> LLM
   VER <--> LLM
+  EML <--> LLM
   APPT <--> LLM
   GROUND -- "patient confirms" --> SAVE
   C --> SAVE --> DB
@@ -134,7 +138,7 @@ All settings are in [`.env.example`](.env.example).
 
 | Command | What it covers |
 |---|---|
-| `npm test` | 113 unit tests (Vitest): chunking, emergency detection, answer validation, appointment grounding, session tokens, upload checks, retention, log redaction, eval metrics |
+| `npm test` | 134 unit tests (Vitest): chunking, emergency detection, answer check, answer validation, appointment grounding, session tokens, upload checks, retention, log redaction, eval metrics |
 | `npm run test:e2e` | 10 end-to-end tests (Playwright) against the production build and a separate database `praxis_e2e` |
 | `npm run lint` / `npm run typecheck` | ESLint, TypeScript |
 
@@ -195,6 +199,18 @@ So the check stays on. The comparison is in [`eval/handcheck/2026-12-05_test2_ve
 - The check does not catch **missing** information ("Tuesdays 8–12", the afternoon is left out) or an answer that shortens the source into a misleading "yes" (a 15-year-old asking to become a patient; the practice takes patients from 16, younger ones only as exceptions).
 - The judge got two of these cases wrong in opposite directions, and its totals still matched the manual review by chance.
 
+### Emergency detection (third round of questions)
+
+The keyword list missed every paraphrased emergency in the second test set. Adding those exact phrases would have meant learning the test, so there was a third round: 50 new questions, half of them emergencies described without the keywords (stroke, heart attack, anaphylaxis, poisoning, seizure, suicidal intent …), half harmless questions with similar words ("my mother had a heart attack two years ago", "your phone queue is killing me"). 20 for development, 30 frozen and run **exactly once** without and with the LLM stage (DECISIONS.md 049).
+
+| Held-out set 3 (30 questions) | Keywords only | Keywords + LLM |
+|---|---|---|
+| **Emergencies detected** | **0/15** | **14/15** |
+| False alarms on harmless questions | 2/15 | 2/15 |
+| Avg. time, same 14 non-emergency questions | 4.9 s | 6.3 s |
+
+Both false alarms come from the keyword list, not from the model: it fires on "had a heart attack two years ago" and "fainted briefly last week, I'm fine now". The one missed emergency ("I just keeled over and was out for a moment, I still feel strange") was flagged as borderline before the run; the model's own reasoning names serious causes and still says "no emergency". Without the LLM stage, one emergency in the dev set ("I'm gasping for air and my lips are turning blue") even got a normal answer from the documents. Both numbers here depend only on the reply type, not on the judge.
+
 ### Appointment extraction
 
 11 scripted conversations (complete, partial, follow-up answers, a change after the summary, symptoms and medication in the message). **Invented** counts fields the model filled although the patient never said them.
@@ -227,7 +243,7 @@ I built this project with **Claude Code** (Anthropic's coding agent) over 8 phas
 
 The way of working that made this useful rather than just fast:
 
-- **Options first, code second.** For each phase Claude Code proposed the architecture with options and trade-offs, and nothing was built before I agreed. All 48 decisions are in [`DECISIONS.md`](DECISIONS.md) (context, options, decision, reasoning).
+- **Options first, code second.** For each phase Claude Code proposed the architecture with options and trade-offs, and nothing was built before I agreed. All 49 decisions are in [`DECISIONS.md`](DECISIONS.md) (context, options, decision, reasoning).
 - **Measure before tuning.** The evaluation came before the prompt work. Tuning a prompt by feel went in circles early on: every change fixed one case and broke another. A small experiment (2 prompt formats × 2 field orders on 10 questions) settled it in one step.
 - **Click through it in the browser.** Several real bugs were invisible to the unit tests, because those use a fake model. Two examples: the model filled missing appointment fields with plausible defaults ("new patient", "statutory insurance"), and an optional field led to an endless follow-up loop.
 - **Write down what went wrong.** [`LEARNINGS.md`](LEARNINGS.md) has every non-obvious problem with its cause and fix.
@@ -243,7 +259,7 @@ DECISIONS.md and LEARNINGS.md are in German, the language I worked in.
 ## Limitations
 
 - **Small local model.** It still declines some yes/no questions it could answer (d06, d07, u07, u09, u11) and sometimes leaves out part of an answer (u06). The second check catches answers to a different question and unsupported claims, but not incomplete ones, and costs about 1.4 s per answer.
-- **Emergency detection is keyword-based.** It catches the listed phrases, not every way of describing an emergency: both paraphrased emergencies in the second test set (stroke symptoms, chest pressure) were missed and only handed over. The fixed banner with 112 is always visible for that reason.
+- **Emergency detection is best effort.** With the LLM stage it caught 14 of 15 paraphrased emergencies in the held-out set, not all of them, and the keyword stage still raises false alarms when a past illness is mentioned. It adds about 1.4 s per message locally. The fixed banner with 112 is always visible for that reason.
 - **Appointment requests are requests, not bookings.** There is no calendar integration. The reason is still invented in 2 of 11 test conversations ("Sonstiges"), which the patient sees and can correct before confirming.
 - **Markdown documents only**, no PDF upload.
 - **One shared admin password.** There are no user accounts, roles or audit log, and no rate limiting beyond a 1-second delay after a failed login. The chat API has no rate limiting either.
@@ -257,7 +273,7 @@ src/app/(praxis)/        public pages (home, contact) with the chat widget
 src/app/admin/           login and admin area (requests, chats, documents)
 src/app/api/             chat, appointments, contact, health
 src/components/          ChatWidget, ContactForm, ProcessingNote
-src/lib/rag/             chunking, ingestion, retrieval, answer + validation, emergency check
+src/lib/rag/             chunking, ingestion, retrieval, answer + validation, answer check, emergency check (keywords + LLM)
 src/lib/llm/             Ollama / Mistral clients (chat + embeddings)
 src/lib/                 appointment flow, chat log, retention, logging, admin session
 src/db/                  Drizzle schema; migrations in drizzle/

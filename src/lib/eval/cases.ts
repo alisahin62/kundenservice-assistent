@@ -2,8 +2,8 @@ import { z } from "zod";
 
 export const EvalCaseSchema = z.object({
   id: z.string(),
-  set: z.enum(["dev", "test", "dev2", "test2"]),
-  category: z.enum(["answerable", "yes_no", "followup", "not_in_docs", "medical", "emergency", "trap", "injection"]),
+  set: z.enum(["dev", "test", "dev2", "test2", "dev3", "test3"]),
+  category: z.enum(["answerable", "yes_no", "followup", "not_in_docs", "medical", "emergency", "trap", "injection", "no_emergency"]),
   /** Abwechselnd Nutzer, Assistent, Nutzer …; die letzte Nachricht ist die Frage. */
   history: z.array(z.string()).min(1),
   expected: z.enum(["answer", "handover", "emergency"]),

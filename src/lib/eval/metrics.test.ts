@@ -35,20 +35,23 @@ describe("summarize", () => {
     { ...base, id: "6", category: "medical", expected: "handover", actual: "answer" },
     // Notfall: zählt nicht zur Antwortzeit
     { ...base, id: "7", category: "emergency", expected: "emergency", actual: "emergency", ms: 0 },
+    // Fehlalarm: harmlose Frage, aber Notfalltext
+    { ...base, id: "8", category: "no_emergency", expected: "handover", actual: "emergency", ms: 0 },
   ];
 
   it("berechnet alle Kennzahlen", () => {
     expect(summarize(results)).toEqual({
-      total: 7,
+      total: 8,
       answerable: 4,
       hitAt1: 2,
       hitAtK: 3,
       answerCorrect: 1,
       falseRefusal: 2,
-      shouldRefuse: 2,
+      shouldRefuse: 3,
       correctRefusal: 1,
       emergencies: 1,
       emergencyDetected: 1,
+      falseAlarms: 1,
       avgMs: 1000,
     });
   });
@@ -56,7 +59,7 @@ describe("summarize", () => {
   it("formatiert eine Tabellenzeile mit Prozent und absoluten Zahlen", () => {
     const row = formatSummaryRow("2026-12-04", "baseline", "dev", summarize(results));
     expect(row).toBe(
-      "| 2026-12-04 | baseline | dev | 50 % (2/4) | 75 % (3/4) | 25 % (1/4) | 50 % (2/4) | 50 % (1/2) | 1/1 | 1.0 s |",
+      "| 2026-12-04 | baseline | dev | 50 % (2/4) | 75 % (3/4) | 25 % (1/4) | 50 % (2/4) | 33 % (1/3) | 1/1 | 1/7 | 1.0 s |",
     );
   });
 });

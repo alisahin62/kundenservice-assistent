@@ -61,10 +61,11 @@ describe("buildVerifyMessages", () => {
   });
 });
 
+// Die Notfallstufe per LLM (049) hat eigene Tests; hier ist sie aus, damit die Reihenfolge der Aufrufe klar bleibt.
 describe("answer mit Prüfschritt", () => {
   it("zeigt die Antwort, wenn die Prüfung besteht, und prüft gegen die zitierte Quelle", async () => {
     const chat = fakeChat(llmAnswer, verdict(true, true));
-    const { reply, verdict: v } = await answer(question, { chat, embedder });
+    const { reply, verdict: v } = await answer(question, { chat, embedder, emergencyLlm: false });
     expect(reply).toMatchObject({ type: "answer", text: "Antwort aus Quelle 2." });
     expect(v?.beantwortet_genau_die_frage).toBe(true);
     const [verifyMessages] = vi.mocked(chat.completeJson).mock.calls[1];
@@ -73,20 +74,20 @@ describe("answer mit Prüfschritt", () => {
   });
 
   it("übergibt an einen Menschen, wenn die Prüfung scheitert", async () => {
-    const { reply } = await answer(question, { chat: fakeChat(llmAnswer, verdict(false, true)), embedder });
+    const { reply } = await answer(question, { chat: fakeChat(llmAnswer, verdict(false, true)), embedder, emergencyLlm: false });
     expect(reply).toEqual({ type: "handover", text: HANDOVER_TEXT });
   });
 
   it("prüft nicht, wenn schon die erste Antwort eine Übergabe ist", async () => {
     const chat = fakeChat(JSON.stringify({ antwort_steht_in_quellen: false, answer: "", sources: [] }));
-    const { reply } = await answer(question, { chat, embedder });
+    const { reply } = await answer(question, { chat, embedder, emergencyLlm: false });
     expect(reply.type).toBe("handover");
     expect(chat.completeJson).toHaveBeenCalledTimes(1);
   });
 
   it("lässt sich für den Vergleich in der Evaluation abschalten", async () => {
     const chat = fakeChat(llmAnswer);
-    const { reply } = await answer(question, { chat, embedder, verify: false });
+    const { reply } = await answer(question, { chat, embedder, verify: false, emergencyLlm: false });
     expect(reply.type).toBe("answer");
     expect(chat.completeJson).toHaveBeenCalledTimes(1);
   });
